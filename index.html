@@ -1,0 +1,2413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Andalusia Pulse — P&M Financial Modeler</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+:root {
+  --teal: #0E7C7B;
+  --teal-dark: #085041;
+  --teal-light: #e0f5f4;
+  --amber: #BA7517;
+  --amber-light: #fef3c7;
+  --amber-dark: #92400e;
+  --bg: #f3f4f6;
+  --panel: #ffffff;
+  --ink: #1c1c1c;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --line-strong: #d1d5db;
+  --good: #059669;
+  --good-light: #d1fae5;
+  --bad: #dc2626;
+  --bad-light: #fee2e2;
+  --warn: #d97706;
+  --purple: #7c3aed;
+  --purple-light: #ede9fe;
+  --sidebar-w: 250px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:13.5px;line-height:1.5}
+
+.topbar{background:var(--teal-dark);color:#fff;height:52px;display:flex;align-items:center;padding:0 24px;position:fixed;top:0;left:0;right:0;z-index:100;justify-content:space-between}
+.topbar .logo{font-weight:700;font-size:14px;letter-spacing:.08em}
+.topbar .module{font-size:11px;color:#8fb4c2;margin-left:12px;text-transform:uppercase;letter-spacing:.1em}
+.role-sel{display:flex;align-items:center;gap:8px}
+.role-sel label{font-size:11px;color:#8fb4c2;text-transform:uppercase;letter-spacing:.06em}
+.role-sel select{padding:5px 10px;border-radius:4px;border:1px solid #2a6070;background:#1c4255;color:#fff;font-size:12px;font-family:inherit}
+
+.sidebar{position:fixed;top:52px;left:0;bottom:0;width:var(--sidebar-w);background:#fff;border-right:1px solid var(--line);overflow-y:auto;z-index:90;padding:16px 0}
+.sidebar .group-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:16px 18px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 18px;cursor:pointer;font-size:13px;color:var(--ink);border-left:3px solid transparent;transition:all .12s}
+.nav-item:hover{background:var(--teal-light)}
+.nav-item.active{background:var(--teal-light);border-left-color:var(--teal);color:var(--teal);font-weight:600}
+.nav-item.locked{opacity:.4;cursor:not-allowed;pointer-events:none}
+.nav-item .num{width:22px;height:22px;border-radius:50%;background:var(--line);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.nav-item.active .num{background:var(--teal);color:#fff}
+.nav-item .lock-icon{font-size:11px;margin-left:auto;color:var(--muted)}
+
+.main{margin-left:var(--sidebar-w);margin-top:52px;padding:28px 32px 60px;min-height:calc(100vh - 52px)}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 24px;margin-bottom:16px}
+.card h2{font-size:20px;font-weight:600;margin-bottom:4px}
+.card .subtitle{color:var(--muted);font-size:13px;margin-bottom:18px}
+
+.filter-bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px;padding:14px 18px;background:#f9fafb;border:1px solid var(--line);border-radius:6px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.fg select,.fg input[type="text"],.fg input[type="number"]{padding:6px 10px;border:1px solid var(--line-strong);border-radius:4px;font-size:12.5px;font-family:inherit;background:#fff;min-width:120px}
+
+table.data{width:100%;border-collapse:collapse;font-size:13px}
+table.data th{background:#f9fafb;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:10px 12px;border-bottom:2px solid var(--line);text-align:left;white-space:nowrap}
+table.data th.r,table.data td.r{text-align:right}
+table.data td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.data tbody tr:hover{background:#fafbfc}
+table.data tfoot td{font-weight:700;background:#f0fdf4;border-top:2px solid var(--teal)}
+table.data input[type="number"]{width:85px;padding:5px 8px;border:1px solid var(--line-strong);border-radius:4px;font-size:13px;font-family:inherit;text-align:right}
+table.data input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 2px var(--teal-light)}
+
+.btn{padding:8px 16px;border:1px solid var(--line-strong);border-radius:5px;font-size:13px;font-family:inherit;cursor:pointer;background:#fff;color:var(--ink);transition:all .12s}
+.btn:hover{background:#f9fafb}
+.btn.primary{background:var(--teal);color:#fff;border-color:var(--teal)}
+.btn.primary:hover{background:var(--teal-dark)}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn.danger{color:var(--bad);border-color:#fca5a5}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.stat-card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.stat-card .label{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.stat-card .value{font-size:20px;font-weight:700;color:var(--ink)}
+.stat-card .value.teal{color:var(--teal)}
+.stat-card .value.amber{color:var(--amber)}
+.stat-card .sub{font-size:11px;color:var(--muted);margin-top:2px}
+
+.toggle-group{display:inline-flex;border:1px solid var(--line-strong);border-radius:5px;overflow:hidden}
+.tg-btn{padding:6px 16px;font-size:12px;cursor:pointer;background:#fff;border:none;font-family:inherit;font-weight:500;color:var(--muted)}
+.tg-btn.active{background:var(--teal);color:#fff}
+
+.tag{display:inline-block;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:3px}
+.tag.tactic{background:#dbeafe;color:#1e40af}
+.tag.poc{background:#fce7f3;color:#be185d}
+.tag.input{background:var(--amber-light);color:var(--amber)}
+.tag.calc{background:var(--teal-light);color:var(--teal)}
+.tag.draft{background:#fef3c7;color:#92400e}
+.tag.submitted{background:#dbeafe;color:#1e40af}
+.tag.approved{background:var(--good-light);color:var(--good)}
+.tag.warning{background:var(--amber-light);color:var(--amber-dark)}
+.tag.danger{background:var(--bad-light);color:var(--bad)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* Financial Modeler embedded panel */
+.fme-panel{border:2px solid var(--amber-light);border-radius:8px;background:linear-gradient(135deg,#fffbeb 0%,#fff 60%);margin-bottom:16px;overflow:hidden}
+.fme-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;cursor:pointer}
+.fme-icon{background:var(--amber);color:#fff;width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.fme-badge{background:linear-gradient(135deg,var(--amber),var(--amber-dark));color:#fff;font-size:8px;font-weight:700;padding:2px 8px;border-radius:10px;letter-spacing:.08em;text-transform:uppercase}
+.fme-body{padding:0 16px 16px;border-top:1px solid var(--amber-light)}
+.fme-metric{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:center}
+.fme-metric span{display:block;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.fme-metric strong{display:block;font-size:17px;margin:2px 0}
+.fme-metric em{font-size:10px;color:var(--muted);font-style:normal}
+
+.tag.marketing{background:#fce7f3;color:#be185d}
+.tag.bd{background:#fef3c7;color:#92400e}
+.tag.crm{background:#ede9fe;color:#7c3aed}
+
+.growth{font-weight:600;font-size:12px}
+.growth.pos{color:var(--good)}
+.growth.neg{color:var(--bad)}
+
+.warn-bar{background:var(--amber-light);border:1px solid #fcd34d;border-radius:5px;padding:10px 14px;font-size:12.5px;color:#92400e;margin-bottom:14px}
+
+.toast{position:fixed;bottom:24px;right:24px;background:var(--good);color:#fff;padding:12px 20px;border-radius:6px;font-size:13px;font-weight:500;z-index:999;box-shadow:0 4px 16px rgba(0,0,0,.15);animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+.empty-state{text-align:center;color:var(--muted);padding:30px;background:#f9fafb;border:1px dashed var(--line-strong);border-radius:6px;font-size:13px}
+
+/* Direction cards */
+.dir-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.dir-card{background:#fff;border:2px solid var(--line);border-radius:8px;padding:24px;cursor:pointer;transition:all .15s;position:relative}
+.dir-card:hover{border-color:var(--teal);transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.dir-card.selected{border-color:var(--teal);background:var(--teal-light)}
+.dir-card .dir-icon{font-size:28px;margin-bottom:8px}
+.dir-card h3{font-size:17px;font-weight:600;margin-bottom:6px}
+.dir-card p{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.dir-card .example{font-size:12px;background:#fafaf8;padding:10px 12px;border-radius:4px;border-left:3px solid var(--teal);font-style:italic}
+
+/* KPI Builder Card */
+.kpi-builder{background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:12px;overflow:hidden}
+.kpi-header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;cursor:pointer;transition:background .1s}
+.kpi-header:hover{background:#fafbfc}
+.kpi-header .kpi-left{display:flex;align-items:center;gap:12px}
+.kpi-header .kpi-name{font-weight:600;font-size:14px}
+.kpi-header .kpi-current{font-size:12px;color:var(--muted)}
+.kpi-header .kpi-impact{font-size:13px;font-weight:600}
+.kpi-body{border-top:1px solid var(--line);padding:18px;background:#fafbfc}
+.kpi-body .kpi-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.kpi-body .kpi-mini{font-size:12px;color:var(--muted)}
+.kpi-body .kpi-mini .v{display:block;font-size:16px;font-weight:600;color:var(--ink);margin-top:2px}
+
+/* Impact tracker */
+.impact-tracker{background:linear-gradient(135deg,var(--teal-dark) 0%,#1c5a5a 100%);color:#fff;border-radius:8px;padding:22px 26px;margin-bottom:16px;position:sticky;top:60px;z-index:10}
+.impact-tracker h3{font-size:11px;color:#8fb4c2;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.impact-tracker .big{font-size:32px;font-weight:700;line-height:1}
+.impact-tracker .big.pos{color:#5eead4}
+.impact-tracker .big.neg{color:#fca5a5}
+.impact-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
+.impact-cell{border-top:1px solid #2a546a;padding-top:8px}
+.impact-cell .ic-l{font-size:10px;color:#8fb4c2;text-transform:uppercase;letter-spacing:.04em}
+.impact-cell .ic-v{font-size:16px;font-weight:600;color:#fff;margin-top:2px}
+
+/* Coverage bar */
+.cov-wrap{margin-top:12px}
+.cov-bar{height:8px;background:#1a4a5a;border-radius:4px;overflow:hidden}
+.cov-fill{height:100%;border-radius:4px;transition:width .3s ease}
+.cov-fill.good{background:linear-gradient(90deg,#059669,#34d399)}
+.cov-fill.warn{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.cov-fill.over{background:linear-gradient(90deg,#059669,#22c55e)}
+.cov-msg{font-size:11px;color:#8fb4c2;margin-top:4px}
+
+/* Tactic link */
+.tactic-link{background:#fff;border:1px solid var(--line);border-left:3px solid #1e40af;border-radius:5px;padding:10px 14px;margin-top:10px}
+.tactic-link.poc{border-left-color:#be185d}
+.tactic-link .tl-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.tactic-link .tl-name{font-weight:600;font-size:13px}
+.tactic-link .tl-kpi{font-size:12px;color:var(--muted)}
+
+/* Task row */
+.task-row{background:#fff;border:1px solid var(--line);border-radius:6px;padding:14px 18px;margin-bottom:10px}
+.task-row .tr-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.task-row .tr-title{font-weight:600;font-size:14px}
+.task-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.task-grid .tg-field{display:flex;flex-direction:column;gap:4px}
+.task-grid .tg-field label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.task-grid .tg-field input,.task-grid .tg-field textarea{padding:6px 10px;border:1px solid var(--line-strong);border-radius:4px;font-size:12.5px;font-family:inherit}
+.task-grid .tg-field textarea{resize:vertical;min-height:50px}
+
+/* Calendar grid */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-cell{text-align:center;padding:8px 4px;border-radius:4px;font-size:12px;cursor:pointer;border:1px solid transparent;transition:all .1s}
+.cal-cell.header{font-weight:600;color:var(--muted);font-size:10px;text-transform:uppercase;cursor:default}
+.cal-cell.day:hover{background:var(--teal-light);border-color:var(--teal)}
+.cal-cell.day.vacation{background:#fee2e2;color:var(--bad);border-color:#fca5a5;font-weight:600}
+.cal-cell.day.active{background:var(--good-light);color:var(--good)}
+.cal-cell.empty{cursor:default}
+
+/* Param grid */
+.param-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.param-card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.param-card .pc-dept{font-size:10px;color:var(--teal);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.param-card .pc-name{font-size:12px;color:var(--muted);margin-bottom:4px}
+.param-card .pc-val{display:flex;align-items:center;gap:8px}
+.param-card input{width:70px;padding:5px 8px;border:1px solid var(--line-strong);border-radius:4px;font-size:14px;font-weight:600;text-align:center;font-family:inherit}
+.param-card input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 2px var(--teal-light)}
+.param-card .pc-unit{font-size:11px;color:var(--muted)}
+
+/* Charge bulk */
+.charge-cat{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.charge-cat input[type="checkbox"]{width:16px;height:16px;accent-color:var(--teal)}
+.charge-cat .cc-name{flex:1;font-weight:500}
+.charge-cat .cc-base{color:var(--muted);font-size:12px;width:100px;text-align:right}
+.charge-cat .cc-new{font-weight:600;color:var(--teal);width:100px;text-align:right}
+
+/* Approval timeline */
+.approval-step{display:flex;align-items:flex-start;gap:12px;padding:12px 0}
+.approval-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.approval-dot.done{background:var(--good);color:#fff}
+.approval-dot.current{background:var(--amber);color:#fff}
+.approval-dot.pending{background:var(--line);color:var(--muted)}
+.approval-info .ai-title{font-weight:600;font-size:13px}
+.approval-info .ai-sub{font-size:12px;color:var(--muted)}
+
+.actions-bar{display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+
+/* Top-down tree */
+.td-tree{margin:16px 0}
+.td-node{background:#fff;border:1px solid var(--line);border-radius:6px;padding:14px 18px;margin-bottom:8px;margin-left:0}
+.td-node.l1{border-left:4px solid var(--teal)}
+.td-node.l2{border-left:4px solid var(--amber);margin-left:28px}
+.td-node.l3{border-left:4px solid var(--purple);margin-left:56px}
+.td-node .tn-head{display:flex;justify-content:space-between;align-items:center}
+.td-node .tn-name{font-weight:600;font-size:14px}
+.td-node .tn-row{display:flex;gap:20px;margin-top:8px;font-size:12.5px}
+.td-node .tn-row .tn-label{color:var(--muted)}
+.td-node .tn-row .tn-val{font-weight:600}
+.td-node input[type="number"]{width:90px;padding:5px 8px;border:1px solid var(--line-strong);border-radius:4px;font-size:13px;text-align:right;font-family:inherit}
+.td-node input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 2px var(--teal-light)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useMemo } = React;
+
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const MONTH_DAYS = [31,28,31,30,31,30,31,31,30,31,30,31];
+const DEFAULT_WEIGHTS = [1.0,0.95,1.05,1.0,0.85,0.80,0.90,0.95,1.0,1.05,1.0,0.90];
+const ALL_DEPTS = ["OPD","ER","ICU","IP"];
+const FUNCTIONS = ["Contact Center","Marketing","BD / Corporate","Medical CRM"];
+const ROLES = ["PMB / Finance","OPD Manager","ER Manager","Hospital Manager","Contact Center Manager","Marketing Manager","BD / Corporate Manager"];
+
+const BU_CONFIG = {
+  AHJ:{label:"Andalusia Hospital Jeddah",depts:["OPD","ER","ICU","IP"]},
+  ADC:{label:"Andalusia Dental Center",depts:["OPD"]},
+  AKW:{label:"Andalusia Khobar West",depts:["OPD"]},
+  ALW:{label:"Andalusia Lahore West",depts:["OPD"]},
+  AFW:{label:"Andalusia Faisal West",depts:["OPD","ER"]},
+};
+const BU_LIST = Object.keys(BU_CONFIG);
+
+const DEPT_PARAMS_INIT = {
+  OPD:[{name:"No. of Clinics",value:20,unit:"clinics"},{name:"Patients Per Hour",value:5,unit:"pts/hr"},{name:"Hours per Day",value:8,unit:"hrs"}],
+  ER:[{name:"No. of Beds",value:15,unit:"beds"},{name:"Patients Per Day",value:40,unit:"pts/day"}],
+  ICU:[{name:"No. of Beds",value:8,unit:"beds"},{name:"Avg Stay (days)",value:4.2,unit:"days"}],
+  IP:[{name:"No. of Beds",value:60,unit:"beds"},{name:"Avg Length of Stay",value:3.5,unit:"days"}]
+};
+
+const YEARLY_TARGETS = {
+  OPD:{ revenue:38400000, volume:46000, cpv:834.78 },
+  ER:{ revenue:12000000, volume:18000, cpv:666.67 },
+  ICU:{ revenue:9600000, volume:2400, cpv:4000 },
+  IP:{ revenue:24000000, volume:8000, cpv:3000 }
+};
+
+const SERVICE_CATS = [
+  {name:"Consultation",      base:502.77,  canUtil:true,  canPrice:true},
+  {name:"Laboratory",        base:3562.81, canUtil:true,  canPrice:true},
+  {name:"Radiology",         base:1964.90, canUtil:true,  canPrice:true},
+  {name:"Procedure",         base:1898.84, canUtil:false, canPrice:true},
+  {name:"Medication",        base:251.85,  canUtil:false, canPrice:true},
+  {name:"Accommodation",     base:3119.92, canUtil:false, canPrice:true},
+  {name:"Consumables",       base:1627.38, canUtil:false, canPrice:true},
+  {name:"Nursing Care",      base:231.07,  canUtil:false, canPrice:false},
+  {name:"Package",           base:18460.42,canUtil:true,  canPrice:true},
+];
+
+const DEPT_KPIS = {
+  OPD:[
+    {id:"opd-space-util", name:"Space Utilization", current:72, unit:"%", historical:68, el:1.0, desc:"% of OPD clinic slots filled vs total available capacity", reduce:false, category:"capacity"},
+    {id:"opd-total-vol", name:"Total Volume", current:3800, unit:"cases", historical:3500, el:0.8, desc:"Total OPD patient visits per month", reduce:false, category:"volume"},
+    {id:"opd-cash-vol-pct", name:"Cash Volume %", current:35, unit:"%", historical:32, el:0.3, desc:"% of OPD volume from cash-paying patients", reduce:false, category:"volume"},
+    {id:"opd-cpv", name:"Charge Per Visit (CPV)", current:835, unit:"SAR", historical:810, el:0.6, desc:"Average charge per OPD visit across all service categories", reduce:false, category:"revenue"},
+    {id:"opd-referral-inp", name:"OPD Referral to INP %", current:8, unit:"%", historical:7, el:0.5, desc:"% of OPD patients referred to inpatient (IP/ICU)", reduce:false, category:"referral"},
+    {id:"opd-referral-vol", name:"OPD Referral Cases", current:304, unit:"cases", historical:245, el:0.45, desc:"Number of OPD cases referred to inpatient departments", reduce:false, category:"referral"},
+    {id:"opd-working-hrs", name:"Working Hours / Day", current:8, unit:"hrs", historical:8, el:0.4, desc:"Average operating hours per day for OPD clinics", reduce:false, category:"capacity"},
+    {id:"opd-cpg", name:"CPG Compliance", current:78, unit:"%", historical:72, el:0.15, desc:"% of cases following Clinical Practice Guidelines", reduce:false, category:"quality"},
+    {id:"opd-specialty-share", name:"Specialty Share Optimization", current:0, unit:"%", historical:0, el:0.35, desc:"Adjust specialty volume mix to maximize revenue (shift high-CPV specialties)", reduce:false, category:"revenue"},
+  ],
+  ER:[
+    {id:"er-total-vol", name:"Total Volume", current:1200, unit:"cases", historical:1100, el:0.8, desc:"Total ER patient visits per month", reduce:false, category:"volume"},
+    {id:"er-space-util", name:"Space Utilization", current:65, unit:"%", historical:60, el:0.5, desc:"% of ER beds/bays occupied on average", reduce:false, category:"capacity"},
+    {id:"er-cpc", name:"Charge Per Case", current:667, unit:"SAR", historical:640, el:0.5, desc:"Average charge per ER visit", reduce:false, category:"revenue"},
+    {id:"er-referral-inp", name:"ER Referral to INP %", current:32, unit:"%", historical:30, el:0.6, desc:"% of ER patients admitted to IP or ICU", reduce:false, category:"referral"},
+    {id:"er-referral-vol", name:"ER Referral Cases", current:384, unit:"cases", historical:330, el:0.5, desc:"Number of ER cases referred to inpatient departments", reduce:false, category:"referral"},
+    {id:"er-cash-pct", name:"Cash Volume %", current:42, unit:"%", historical:38, el:0.25, desc:"% of ER volume from cash-paying patients", reduce:false, category:"volume"},
+    {id:"er-d2d", name:"Door-to-Doctor Time", current:22, unit:"min", historical:25, el:0.10, desc:"Average time from patient arrival to first doctor contact", reduce:true, category:"sla"},
+  ],
+  ICU:[
+    {id:"icu-total-vol", name:"Total Volume", current:200, unit:"cases", historical:180, el:0.7, desc:"Total ICU admissions per month", reduce:false, category:"volume"},
+    {id:"icu-alos", name:"ALOS (Avg Length of Stay)", current:4.2, unit:"days", historical:4.5, el:0.3, desc:"Average number of days per ICU stay", reduce:true, category:"efficiency"},
+    {id:"icu-space-util", name:"Space Utilization", current:82, unit:"%", historical:78, el:0.6, desc:"% of ICU beds occupied on average", reduce:false, category:"capacity"},
+    {id:"icu-cpn", name:"CPN (Cost Per Night)", current:4000, unit:"SAR", historical:3800, el:0.5, desc:"Average charge per ICU night", reduce:false, category:"revenue"},
+    {id:"icu-cpc", name:"Charge Per Case", current:16800, unit:"SAR", historical:17100, el:0.4, desc:"Total charge per ICU case (CPN × ALOS)", reduce:false, category:"revenue"},
+    {id:"icu-cash-pct", name:"Cash Volume %", current:25, unit:"%", historical:22, el:0.2, desc:"% of ICU volume from cash-paying patients", reduce:false, category:"volume"},
+  ],
+  IP:[
+    {id:"ip-total-vol", name:"Total Volume", current:650, unit:"cases", historical:600, el:0.7, desc:"Total inpatient admissions per month", reduce:false, category:"volume"},
+    {id:"ip-alos", name:"ALOS (Avg Length of Stay)", current:3.5, unit:"days", historical:3.8, el:0.3, desc:"Average number of days per inpatient stay", reduce:true, category:"efficiency"},
+    {id:"ip-space-util", name:"Space Utilization", current:70, unit:"%", historical:65, el:0.6, desc:"% of IP beds occupied on average", reduce:false, category:"capacity"},
+    {id:"ip-cpn", name:"CPN (Cost Per Night)", current:3000, unit:"SAR", historical:2850, el:0.45, desc:"Average charge per inpatient night", reduce:false, category:"revenue"},
+    {id:"ip-cpc", name:"Charge Per Case", current:10500, unit:"SAR", historical:10830, el:0.4, desc:"Total charge per IP case (CPN × ALOS)", reduce:false, category:"revenue"},
+    {id:"ip-opd-ref-pct", name:"OPD Referral %", current:47, unit:"%", historical:42, el:0.35, desc:"% of IP admissions referred from OPD", reduce:false, category:"referral"},
+    {id:"ip-er-ref-pct", name:"ER Referral %", current:38, unit:"%", historical:40, el:0.30, desc:"% of IP admissions referred from ER", reduce:false, category:"referral"},
+    {id:"ip-arc-ref-pct", name:"ARC Referral %", current:8, unit:"%", historical:10, el:0.20, desc:"% of IP admissions referred from external ARC sources", reduce:false, category:"referral"},
+    {id:"ip-dr-case-ref-pct", name:"Doctor Case Referral %", current:5, unit:"%", historical:6, el:0.15, desc:"% of IP admissions from direct doctor case referrals", reduce:false, category:"referral"},
+    {id:"ip-cash-pct", name:"Cash Volume %", current:30, unit:"%", historical:28, el:0.25, desc:"% of IP volume from cash-paying patients", reduce:false, category:"volume"},
+  ],
+  "Contact Center":[
+    {id:"cc-inbound-vol", name:"Inbound Call Volume", current:6200, unit:"calls", historical:5800, el:0.5, desc:"Total monthly inbound calls across DCC & direct lines", reduce:false, category:"demand", drilldown:"DCC / Inbound"},
+    {id:"cc-answer-rate", name:"Answer Rate (SLA)", current:78, unit:"%", historical:75, el:0.3, desc:"% of calls answered within SLA threshold", reduce:false, category:"sla", drilldown:"DCC / Inbound"},
+    {id:"cc-call-conv", name:"Call-to-Booking Conversion", current:28, unit:"%", historical:25, el:0.6, desc:"% of answered calls that result in a booked appointment", reduce:false, category:"conversion", drilldown:"DCC / Inbound"},
+    {id:"cc-missed-recovery", name:"Missed Call Recovery", current:35, unit:"%", historical:30, el:0.25, desc:"% of missed calls recovered via callback within 1 hour", reduce:false, category:"conversion", drilldown:"DCC / Inbound"},
+    {id:"cc-leads-gen", name:"Leads Generated", current:3200, unit:"leads", historical:2900, el:0.4, desc:"New patient leads generated from inbound calls", reduce:false, category:"demand", drilldown:"DCC / Inbound"},
+  ],
+  "Marketing":[
+    {id:"mkt-google", name:"Google Ads Leads", current:1200, unit:"leads", historical:1000, el:0.35, desc:"Leads from Google Ads campaigns", reduce:false, category:"demand", drilldown:"Channel"},
+    {id:"mkt-social", name:"Social Media Leads", current:800, unit:"leads", historical:650, el:0.25, desc:"Leads from Meta, TikTok, Snapchat campaigns", reduce:false, category:"demand", drilldown:"Platform"},
+    {id:"mkt-seo", name:"Organic / SEO Leads", current:600, unit:"leads", historical:500, el:0.20, desc:"Leads from organic search & website", reduce:false, category:"demand", drilldown:"Channel"},
+    {id:"mkt-cpl", name:"Cost per Lead", current:85, unit:"SAR", historical:95, el:0.30, desc:"Average cost to acquire one lead across all channels", reduce:true, category:"efficiency", drilldown:"Channel"},
+    {id:"mkt-landing-conv", name:"Landing Page Conversion", current:4.2, unit:"%", historical:3.8, el:0.35, desc:"% of landing page visitors who submit a lead form", reduce:false, category:"conversion", drilldown:"Platform"},
+    {id:"mkt-brand-reach", name:"Brand Reach / Impressions", current:450000, unit:"impr", historical:380000, el:0.10, desc:"Monthly impressions across paid & organic channels", reduce:false, category:"awareness", drilldown:"Platform"},
+  ],
+  "BD / Corporate":[
+    {id:"bd-active-accounts", name:"Active Corporate Accounts", current:45, unit:"accounts", historical:40, el:0.4, desc:"Number of active corporate contracts generating revenue", reduce:false, category:"demand"},
+    {id:"bd-new-contracts", name:"New Contracts Signed", current:3, unit:"contracts/mo", historical:2, el:0.5, desc:"New corporate contracts signed per month", reduce:false, category:"demand"},
+    {id:"bd-corp-leads", name:"Corporate Leads", current:18, unit:"leads", historical:15, el:0.35, desc:"Qualified corporate prospects in pipeline", reduce:false, category:"demand"},
+    {id:"bd-renewal-rate", name:"Contract Renewal Rate", current:82, unit:"%", historical:78, el:0.3, desc:"% of expiring contracts renewed", reduce:false, category:"conversion"},
+    {id:"bd-rev-per-account", name:"Revenue per Account", current:28000, unit:"SAR/mo", historical:25000, el:0.45, desc:"Average monthly revenue per corporate account", reduce:false, category:"revenue"},
+  ],
+  "Medical CRM":[
+    {id:"crm-followup", name:"Follow-up Call Rate", current:62, unit:"%", historical:55, el:0.3, desc:"% of discharged patients contacted for follow-up within 48h", reduce:false, category:"conversion", drilldown:"Specialty"},
+    {id:"crm-recall", name:"Patient Recall Rate", current:38, unit:"%", historical:32, el:0.35, desc:"% of patients returning for scheduled follow-up visit", reduce:false, category:"conversion", drilldown:"Specialty"},
+    {id:"crm-referral-conv", name:"Referral Conversion", current:42, unit:"%", historical:38, el:0.4, desc:"% of internal referrals that convert to booked visits", reduce:false, category:"conversion", drilldown:"Specialty"},
+    {id:"crm-nps", name:"Patient NPS Score", current:72, unit:"pts", historical:68, el:0.15, desc:"Net Promoter Score from post-visit surveys", reduce:false, category:"satisfaction", drilldown:"Specialty"},
+  ],
+};
+
+const SPECIALTY_LIST = [
+  {name:"Cardiology", volShare:0.08, revShare:0.10},
+  {name:"Dental Services", volShare:0.06, revShare:0.07},
+  {name:"Dermatology", volShare:0.04, revShare:0.04},
+  {name:"E.N.T.", volShare:0.07, revShare:0.04},
+  {name:"Family Medicine", volShare:0.14, revShare:0.06},
+  {name:"Internal Med", volShare:0.08, revShare:0.05},
+  {name:"OB-GYN", volShare:0.06, revShare:0.08},
+  {name:"Orthopedics", volShare:0.09, revShare:0.10},
+  {name:"Pediatrics", volShare:0.10, revShare:0.07},
+  {name:"General Surgery", volShare:0.07, revShare:0.09},
+  {name:"Ophthalmology", volShare:0.05, revShare:0.04},
+  {name:"Neurology", volShare:0.03, revShare:0.04},
+  {name:"Chest", volShare:0.05, revShare:0.05},
+  {name:"Urology", volShare:0.04, revShare:0.05},
+  {name:"Psychiatry", volShare:0.02, revShare:0.02},
+  {name:"Andrology", volShare:0.02, revShare:0.01},
+];
+
+const TACTICS_POCS = [
+  {id:"TAC-11",type:"Tactic",name:"WhatsApp reminders 24h before appointment",kpi:"noshow",processKpi:"Reminder Response Rate",processBaseline:45,processUnit:"%"},
+  {id:"TAC-12",type:"Tactic",name:"Add 2 evening clinic slots (6-9 PM)",kpi:"space-util",processKpi:"Evening Slot Fill Rate",processBaseline:0,processUnit:"%"},
+  {id:"TAC-13",type:"Tactic",name:"Call-back script for missed enquiries",kpi:"booking-conv",processKpi:"Missed-Call Recovery Rate",processBaseline:12,processUnit:"%"},
+  {id:"TAC-14",type:"Tactic",name:"GP referral pathway to specialists",kpi:"referral-inp",processKpi:"GP-to-Specialist Referral Rate",processBaseline:15,processUnit:"%"},
+  {id:"TAC-15",type:"Tactic",name:"Fast-track triage for returning patients",kpi:"pph",processKpi:"Avg Check-in Time",processBaseline:8,processUnit:"min"},
+  {id:"TAC-21",type:"Tactic",name:"Tailored corporate health packages",kpi:"leads-total",processKpi:"Corporate Lead Conversion",processBaseline:18,processUnit:"%"},
+  {id:"TAC-22",type:"Tactic",name:"Insurance pre-auth automation",kpi:"avg-rev-case",processKpi:"Pre-auth TAT",processBaseline:6.5,processUnit:"hrs"},
+  {id:"POC-07",type:"POC",name:"Pilot online self-booking portal",kpi:"booking-conv",processKpi:"Online Booking Completion Rate",processBaseline:0,processUnit:"%"},
+  {id:"POC-08",type:"POC",name:"Trial triage nurse to speed intake",kpi:"pph",processKpi:"Intake Time per Patient",processBaseline:12,processUnit:"min"},
+  {id:"POC-09",type:"POC",name:"AI-powered appointment slot optimization",kpi:"space-util",processKpi:"Slot Prediction Accuracy",processBaseline:0,processUnit:"%"},
+  {id:"POC-10",type:"POC",name:"Cardiology referral fast-track pathway",kpi:"referral-inp",processKpi:"Cardiology INP Referral %",processBaseline:10,processUnit:"%",specialty:"Cardiology"},
+  {id:"POC-11",type:"POC",name:"Orthopedics same-day surgery program",kpi:"avg-rev-case",processKpi:"Same-Day Surgery Volume",processBaseline:0,processUnit:"cases/mo",specialty:"Orthopedics"},
+  // Contact Center tactics
+  {id:"TAC-31",type:"Tactic",name:"IVR optimization & skill-based routing",kpi:"cc-answer-rate",processKpi:"First-Call Resolution Rate",processBaseline:60,processUnit:"%"},
+  {id:"TAC-32",type:"Tactic",name:"Callback queue for peak hours",kpi:"cc-missed-recovery",processKpi:"Callback Completion Rate",processBaseline:40,processUnit:"%"},
+  {id:"TAC-33",type:"Tactic",name:"Script-guided booking conversion training",kpi:"cc-call-conv",processKpi:"Agent Booking Rate",processBaseline:22,processUnit:"%"},
+  // Marketing tactics
+  {id:"TAC-41",type:"Tactic",name:"Google Ads specialty landing pages",kpi:"mkt-google",processKpi:"Ad Click-through Rate",processBaseline:3.2,processUnit:"%"},
+  {id:"TAC-42",type:"Tactic",name:"Social media patient testimonials campaign",kpi:"mkt-social",processKpi:"Engagement Rate",processBaseline:2.5,processUnit:"%"},
+  {id:"TAC-43",type:"Tactic",name:"SEO content hub for health conditions",kpi:"mkt-seo",processKpi:"Organic Traffic Growth",processBaseline:5,processUnit:"%/mo"},
+  {id:"POC-12",type:"POC",name:"TikTok short-form health awareness series",kpi:"mkt-social",processKpi:"Video Completion Rate",processBaseline:0,processUnit:"%"},
+  // BD / Corporate tactics
+  {id:"TAC-51",type:"Tactic",name:"Corporate wellness day event series",kpi:"bd-corp-leads",processKpi:"Event Lead Conversion",processBaseline:15,processUnit:"%"},
+  {id:"TAC-52",type:"Tactic",name:"Tiered corporate pricing packages",kpi:"bd-rev-per-account",processKpi:"Avg Contract Value",processBaseline:22000,processUnit:"SAR"},
+  {id:"TAC-53",type:"Tactic",name:"Dedicated account manager for top 10 corporates",kpi:"bd-renewal-rate",processKpi:"Top Account Retention",processBaseline:90,processUnit:"%"},
+  // Medical CRM tactics
+  {id:"TAC-61",type:"Tactic",name:"Automated 48h post-discharge follow-up calls",kpi:"crm-followup",processKpi:"Call Completion Rate",processBaseline:50,processUnit:"%"},
+  {id:"TAC-62",type:"Tactic",name:"Specialty recall SMS reminders",kpi:"crm-recall",processKpi:"SMS Response Rate",processBaseline:18,processUnit:"%"},
+];
+
+const NAV = [
+  {group:"Target & Setup",items:[
+    {id:1,label:"Yearly Target",icon:""},
+    {id:2,label:"Setup & Calendar",icon:""},
+    {id:3,label:"Charge Assumptions",icon:""},
+  ]},
+  {group:"Department Planning",items:[
+    {id:4,label:"Plan Builder",icon:""},
+  ]},
+  {group:"Execution",items:[
+    {id:5,label:"Execution Plan",icon:""},
+    {id:6,label:"Approvals",icon:""},
+  ]},
+  {group:"Monitoring",items:[
+    {id:7,label:"Weekly Monitoring",icon:""},
+  ]},
+];
+
+function fmt(n,d=0){if(n==null||isNaN(n))return"—";return Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})}
+function fmtPct(n,d=1){if(n==null||isNaN(n))return"—";return(n>=0?"+":"")+Number(n).toFixed(d)+"%"}
+
+function App(){
+  const [screen,setScreen]=useState(1);
+  const [toast,setToast]=useState(null);
+  const [role,setRole]=useState("OPD Manager");
+  const [month,setMonth]=useState("January");
+  const [bu,setBu]=useState("AHJ");
+  const buDepts = BU_CONFIG[bu]?.depts || ["OPD"];
+
+  // Setup state
+  const [params,setParams]=useState(JSON.parse(JSON.stringify(DEPT_PARAMS_INIT)));
+  const [vacationDays,setVacationDays]=useState(MONTHS.map((_,i)=>{
+    const vacs=[];
+    if(i===4){vacs.push(1,2,3,4,5,25,26,27);}
+    else if(i===5){vacs.push(1,2,3,4,5,6,7);}
+    else{vacs.push(1);}
+    return vacs;
+  }));
+  const [weights,setWeights]=useState([...DEFAULT_WEIGHTS]);
+
+  // Charge state
+  const [chargeSelected,setChargeSelected]=useState(SERVICE_CATS.map(()=>false));
+  const [chargePctInput,setChargePctInput]=useState(0);
+  const [chargeApplied,setChargeApplied]=useState(SERVICE_CATS.map(()=>0));
+
+  // Yearly targets (Finance editable)
+  const [yearlyTargets,setYearlyTargets]=useState(JSON.parse(JSON.stringify(YEARLY_TARGETS)));
+  const [targetVersion,setTargetVersion]=useState("v1.0 — Approved");
+  const [monthlyDist,setMonthlyDist]=useState(()=>{
+    const init={};
+    ALL_DEPTS.concat(FUNCTIONS).forEach(d=>{
+      init[d]=[8.2,7.8,8.6,8.3,7.4,7.2,7.6,8,8.4,9,9.4,10.1];
+    });
+    return init;
+  });
+  const [monthlyRationale,setMonthlyRationale]=useState([
+    "Post-holiday restart","Shorter operating month","Ramadan / seasonal mix","Eid and reduced operating days",
+    "Normal run-rate","Summer seasonality","Summer demand recovery","Back-to-school preparation",
+    "Full operating readiness","Expansion capacity online","High-demand season","Year-end demand and campaigns"
+  ]);
+
+  // Plan Builder state
+  const [planDept,setPlanDept]=useState(null);
+  const [planDirection,setPlanDirection]=useState(null);
+  const [planKpis,setPlanKpis]=useState([]);
+  const [expandedKpi,setExpandedKpi]=useState(null);
+  const [linkedTactics,setLinkedTactics]=useState({});
+  // Top-down state
+  const [tdLeadsTarget,setTdLeadsTarget]=useState(4800);
+  const [tdConvTarget,setTdConvTarget]=useState(28);
+  const [tdNoshowTarget,setTdNoshowTarget]=useState(10);
+  const [tdCpvAdj,setTdCpvAdj]=useState(5);
+  const [tdLinkedTactics,setTdLinkedTactics]=useState({});
+
+  // Execution plan
+  const [tasks,setTasks]=useState([]);
+
+  // Monitoring state
+  const [monitorWeek,setMonitorWeek]=useState(1);
+  const [weeklyActuals,setWeeklyActuals]=useState({});
+  const [rootCauses,setRootCauses]=useState({});
+  const [correctiveActions,setCorrectiveActions]=useState({});
+
+  const isFinance = role === "PMB / Finance";
+  const canEditSetup = isFinance || role === "Hospital Manager";
+  const monthIdx = MONTHS.indexOf(month);
+
+  // URL hash-driven initial state (for guide screenshots): #screen=N&role=X&dept=OPD&direction=bottomup&seed=plan
+  React.useEffect(()=>{
+    const h=window.location.hash.replace('#','');
+    if(!h) return;
+    const p={}; h.split('&').forEach(kv=>{const [k,v]=kv.split('=');p[k]=decodeURIComponent(v||'');});
+    if(p.role) setRole(p.role);
+    if(p.dept) setPlanDept(p.dept);
+    if(p.direction) setPlanDirection(p.direction);
+    if(p.seed==='plan'){
+      const sample=[
+        {id:'T-DEMO-1',kpiName:'Space Utilization',kpiTarget:80,kpiUnit:'%',kpiCurrent:72,revImpact:11.1,tacticId:'TAC-12',tacticName:'[Tactic] Extend evening clinic slots',tacticType:'Tactic',processKpi:'Available Clinic Hours',processBaseline:4160,processUnit:'hrs',status:'Draft',dept:'OPD',month:'January',subTasks:[{owner:'Mona Al-Sayed',dueDate:'2026-01-18',description:'Confirm priority specialties and finalize the evening slot template.',processTarget:'4700 hrs',status:'Done',progress:100,evidence:'Specialties confirmed and template signed off.'}]},
+        {id:'T-DEMO-2',kpiName:'Total Volume',kpiTarget:4200,kpiUnit:'cases',kpiCurrent:3800,revImpact:8.4,tacticId:'TAC-14',tacticName:'[Tactic] Referral activation with priority physicians',tacticType:'Tactic',processKpi:'Qualified Referrals',processBaseline:4300,processUnit:'cases',status:'Draft',dept:'OPD',month:'January',subTasks:[{owner:'Khalid Al-Ghamdi',dueDate:'2026-01-25',description:'Track qualified referrals weekly and report the conversion movement.',processTarget:'4700 referrals',status:'In Progress',progress:60,evidence:'Week 3 conversion is below plan; recovery list is active.'}]},
+        {id:'T-DEMO-3',kpiName:'OPD Referral to INP %',kpiTarget:12,kpiUnit:'%',kpiCurrent:8,revImpact:5.0,tacticId:'POC-08',tacticName:'[POC] Pilot specialty referral coordinator',tacticType:'POC',processKpi:'Referral Conversion',processBaseline:42,processUnit:'%',status:'Draft',dept:'OPD',month:'January',subTasks:[{owner:'Dr. Sara Al-Harbi',dueDate:'2026-01-28',description:'Coordinate the Cardiology pathway and increase referral-to-inpatient conversion.',processTarget:'12%',status:'At Risk',progress:45,evidence:'Two referral sources are below the agreed conversion baseline.'}]},
+      ];
+      setTasks(sample);
+    }
+    if(p.screen) setTimeout(()=>setScreen(parseInt(p.screen)),100);
+  },[]);
+
+  // Computed
+  const opdP = params["OPD"];
+  const clinics = opdP.find(p=>p.name==="No. of Clinics")?.value||0;
+  const pph = opdP.find(p=>p.name==="Patients Per Hour")?.value||0;
+  const hpd = opdP.find(p=>p.name==="Hours per Day")?.value||0;
+  const workingDays = MONTH_DAYS[monthIdx] - vacationDays[monthIdx].length;
+  const dailyCap = clinics*pph*hpd;
+  const monthlyCap = dailyCap*workingDays;
+  const totalWeight = weights.reduce((s,w)=>s+w,0);
+  const monthWeight = weights[monthIdx];
+  const getMonthlyTarget=(dept,field)=>{
+    const dist=monthlyDist[dept]||[9,7,8,8,6,5,7,9,10,10,11,10];
+    const total=dist.reduce((s,v)=>s+v,0);
+    return total>0?(yearlyTargets[dept]?.[field]||0)*(dist[monthIdx]/total):0;
+  };
+  const monthlyTargetRev = (yearlyTargets["OPD"]?.revenue||0)*(monthWeight/totalWeight);
+  const monthlyTargetVol = (yearlyTargets["OPD"]?.volume||0)*(monthWeight/totalWeight);
+
+  const showToast=(msg)=>{setToast(msg);setTimeout(()=>setToast(null),3000)};
+
+  const isLocked=(id)=>{
+    if(id===1 && !isFinance) return true;
+    if((id===2||id===3) && !canEditSetup) return true;
+    return false;
+  };
+
+  return(<div>
+    <div className="topbar">
+      <div style={{display:'flex',alignItems:'center'}}>
+        <span className="logo">ANDALUSIA PULSE</span>
+        <span className="module">Planning & Monitoring</span>
+      </div>
+      <div className="role-sel">
+        <label>Role</label>
+        <select value={role} onChange={e=>setRole(e.target.value)}>
+          {ROLES.map(r=><option key={r}>{r}</option>)}
+        </select>
+        <div style={{marginLeft:12,display:'flex',alignItems:'center',gap:8}}>
+          <span style={{color:'#8fb4c2',fontSize:11}}>BU:</span>
+          <select value={bu} onChange={e=>setBu(e.target.value)} style={{padding:'4px 8px',borderRadius:4,border:'1px solid #2a6070',background:'#1c4255',color:'#fff',fontSize:12,fontFamily:'inherit'}}>
+            {BU_LIST.map(b=><option key={b} value={b}>{b}</option>)}
+          </select>
+          <span style={{color:'#8fb4c2',marginLeft:6,fontSize:11}}>Month:</span> <strong style={{fontSize:12}}>{month}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div className="sidebar">
+      {NAV.map(g=><div key={g.group}>
+        <div className="group-label">{g.group}</div>
+        {g.items.map(item=>{
+          const locked=isLocked(item.id);
+          return <div key={item.id}
+            className={`nav-item ${screen===item.id?'active':''} ${locked?'locked':''}`}
+            onClick={()=>!locked&&setScreen(item.id)}>
+            <div className="num">{item.id}</div>
+            {item.label}
+            {locked&&<span className="lock-icon">🔒</span>}
+          </div>;
+        })}
+      </div>)}
+      <div style={{padding:'16px 18px',borderTop:'1px solid var(--line)',marginTop:12}}>
+        <div className="fg">
+          <label>Current Month</label>
+          <select value={month} onChange={e=>setMonth(e.target.value)} style={{minWidth:0}}>
+            {MONTHS.map(m=><option key={m}>{m}</option>)}
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div className="main">
+      {screen===1&&<ScreenYearlyTarget yearlyTargets={yearlyTargets} setYearlyTargets={setYearlyTargets} isFinance={isFinance} targetVersion={targetVersion} setTargetVersion={setTargetVersion} showToast={showToast} buDepts={buDepts} bu={bu} monthlyDist={monthlyDist} setMonthlyDist={setMonthlyDist} month={month} monthlyRationale={monthlyRationale} setMonthlyRationale={setMonthlyRationale}/>}
+      {screen===2&&<ScreenSetup params={params} setParams={setParams} vacationDays={vacationDays} setVacationDays={setVacationDays} weights={weights} setWeights={setWeights} month={month} monthIdx={monthIdx} bu={bu} buDepts={buDepts} showToast={showToast}/>}
+      {screen===3&&<ScreenCharge cats={SERVICE_CATS} selected={chargeSelected} setSelected={setChargeSelected} pctInput={chargePctInput} setPctInput={setChargePctInput} applied={chargeApplied} setApplied={setChargeApplied} showToast={showToast}/>}
+      {screen===4&&<ScreenPlanBuilder
+        dept={planDept} setDept={setPlanDept}
+        direction={planDirection} setDirection={setPlanDirection}
+        planKpis={planKpis} setPlanKpis={setPlanKpis}
+        expandedKpi={expandedKpi} setExpandedKpi={setExpandedKpi}
+        linkedTactics={linkedTactics} setLinkedTactics={setLinkedTactics}
+        tdLeads={tdLeadsTarget} setTdLeads={setTdLeadsTarget}
+        tdConv={tdConvTarget} setTdConv={setTdConvTarget}
+        tdNoshow={tdNoshowTarget} setTdNoshow={setTdNoshowTarget}
+        tdCpvAdj={tdCpvAdj} setTdCpvAdj={setTdCpvAdj}
+        tdLinkedTactics={tdLinkedTactics} setTdLinkedTactics={setTdLinkedTactics}
+        monthlyTargetRev={monthlyTargetRev} monthlyTargetVol={monthlyTargetVol}
+        monthlyCap={monthlyCap} yearlyTargets={yearlyTargets}
+        month={month} role={role} buDepts={buDepts}
+        tasks={tasks} setTasks={setTasks}
+        showToast={showToast} setScreen={setScreen}
+        getMonthlyTarget={getMonthlyTarget}
+      />}
+      {screen===5&&<ScreenExecution tasks={tasks} setTasks={setTasks} showToast={showToast}/>}
+      {screen===6&&<ScreenApprovals tasks={tasks} showToast={showToast}/>}
+      {screen===7&&<ScreenMonitoring tasks={tasks} setTasks={setTasks} monitorWeek={monitorWeek} setMonitorWeek={setMonitorWeek} weeklyActuals={weeklyActuals} setWeeklyActuals={setWeeklyActuals} rootCauses={rootCauses} setRootCauses={setRootCauses} correctiveActions={correctiveActions} setCorrectiveActions={setCorrectiveActions} month={month} monthIdx={monthIdx} yearlyTargets={yearlyTargets} buDepts={buDepts} showToast={showToast}/>}
+    </div>
+    {toast&&<div className="toast">{toast}</div>}
+  </div>);
+}
+
+// ====== SCREEN 1: Yearly Target ======
+function ScreenYearlyTarget({yearlyTargets,setYearlyTargets,isFinance,targetVersion,setTargetVersion,showToast,buDepts,bu,monthlyDist,setMonthlyDist,month,monthlyRationale,setMonthlyRationale}){
+  const [distDept,setDistDept]=useState(buDepts[0]);
+  const DEF=[8.2,7.8,8.6,8.3,7.4,7.2,7.6,8,8.4,9,9.4,10.1];
+  const dist=monthlyDist[distDept]||DEF;
+  const distTotal=dist.reduce((s,v)=>s+v,0);
+  const remaining=100-distTotal;
+  const deptTarget=yearlyTargets[distDept];
+  const curMonthIdx=MONTHS.indexOf(month);
+
+  const updateDist=(mi,val)=>{
+    setMonthlyDist(prev=>{
+      const nd={...prev};
+      const arr=[...(nd[distDept]||DEF)];
+      arr[mi]=Math.max(0,val);
+      nd[distDept]=arr;
+      return nd;
+    });
+  };
+  const updateRationale=(mi,val)=>{
+    setMonthlyRationale(prev=>{const a=[...prev];a[mi]=val;return a;});
+  };
+
+  return(<div>
+    <div className="card">
+      <h2>Yearly Target</h2>
+      <div className="subtitle">
+        {isFinance
+          ? "As Finance, you can edit the yearly targets or create a new version."
+          : "Approved yearly targets. Contact Finance to request changes."}
+      </div>
+      <div style={{display:'flex',gap:12,alignItems:'center',marginBottom:4}}>
+        <span className="tag approved">{targetVersion}</span>
+        <span style={{fontSize:12,color:'var(--muted)'}}>Year 2026 · {bu}</span>
+      </div>
+    </div>
+
+    <div className="stat-row">
+      {buDepts.map(d=>{
+        const t=yearlyTargets[d];
+        if(!t) return null;
+        return <div className="stat-card" key={d}>
+          <div className="label">{d} Annual Revenue</div>
+          <div className="value teal">{fmt(t.revenue)}</div>
+          <div className="sub">Volume: {fmt(t.volume)} · CPV: {fmt(t.cpv,2)}</div>
+        </div>;
+      })}
+    </div>
+
+    <div className="card">
+      <h3 style={{marginBottom:14,fontSize:15}}>Department Breakdown</h3>
+      <table className="data">
+        <thead><tr>
+          <th>Department</th><th className="r">Annual Revenue (SAR)</th><th className="r">Annual Volume</th><th className="r">CPV</th>
+          {isFinance&&<th className="r">Edit Revenue</th>}
+          {isFinance&&<th className="r">Edit Volume</th>}
+        </tr></thead>
+        <tbody>
+          {buDepts.map(d=>{
+            const t=yearlyTargets[d];
+            return <tr key={d}>
+              <td style={{fontWeight:600}}>{d}</td>
+              <td className="r">{fmt(t.revenue)}</td>
+              <td className="r">{fmt(t.volume)}</td>
+              <td className="r" style={{color:'var(--teal)',fontWeight:600}}>{fmt(t.cpv,2)}</td>
+              {isFinance&&<td className="r"><input type="number" value={t.revenue} onChange={e=>{
+                const v=parseFloat(e.target.value)||0;
+                setYearlyTargets(prev=>({...prev,[d]:{...prev[d],revenue:v,cpv:prev[d].volume>0?v/prev[d].volume:0}}));
+              }}/></td>}
+              {isFinance&&<td className="r"><input type="number" value={t.volume} onChange={e=>{
+                const v=parseFloat(e.target.value)||0;
+                setYearlyTargets(prev=>({...prev,[d]:{...prev[d],volume:v,cpv:v>0?prev[d].revenue/v:0}}));
+              }}/></td>}
+            </tr>;
+          })}
+        </tbody>
+        <tfoot><tr>
+          <td>Total</td>
+          <td className="r">{fmt(buDepts.reduce((s,d)=>s+(yearlyTargets[d]?.revenue||0),0))}</td>
+          <td className="r">{fmt(buDepts.reduce((s,d)=>s+(yearlyTargets[d]?.volume||0),0))}</td>
+          <td className="r">—</td>
+          {isFinance&&<td></td>}{isFinance&&<td></td>}
+        </tr></tfoot>
+      </table>
+    </div>
+
+    {isFinance&&<div className="card">
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:14}}>
+        <div>
+          <div style={{fontSize:10,fontWeight:700,letterSpacing:'.08em',color:'var(--teal)',textTransform:'uppercase'}}>Finance Monthly Distribution · Before Approval</div>
+          <h3 style={{fontSize:17,marginTop:2}}>Distribute the yearly target by seasonality and readiness</h3>
+        </div>
+        <div style={{display:'flex',gap:12,alignItems:'flex-end'}}>
+          <div style={{fontSize:11,color:'var(--muted)',maxWidth:200,textAlign:'right'}}>Non-even distribution is expected. Total must equal 100% before Approve &amp; Release.</div>
+          <div className="fg">
+            <label>Department</label>
+            <select value={distDept} onChange={e=>setDistDept(e.target.value)}>
+              {buDepts.map(d=><option key={d} value={d}>{d}</option>)}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Summary strip */}
+      <div style={{display:'grid',gridTemplateColumns:'auto auto 1fr',gap:14,background:'linear-gradient(135deg,#f0fdf4 0%,#fff 80%)',border:'1px solid var(--teal-light)',borderRadius:8,padding:'12px 16px',marginBottom:14}}>
+        <div>
+          <div style={{fontSize:10,color:'var(--muted)',textTransform:'uppercase',letterSpacing:'.05em'}}>Distribution Total</div>
+          <div style={{fontSize:20,fontWeight:700,color:Math.abs(remaining)<0.05?'var(--good)':'var(--bad)'}}>{distTotal.toFixed(1)}%</div>
+        </div>
+        <div style={{borderLeft:'1px solid var(--line)',paddingLeft:14}}>
+          <div style={{fontSize:10,color:'var(--muted)',textTransform:'uppercase',letterSpacing:'.05em'}}>Remaining / Excess</div>
+          <div style={{fontSize:20,fontWeight:700,color:Math.abs(remaining)<0.05?'var(--good)':'var(--warn)'}}>{remaining>0?'+':''}{remaining.toFixed(1)}%</div>
+        </div>
+        <div style={{borderLeft:'1px solid var(--line)',paddingLeft:14}}>
+          <div style={{fontSize:10,color:'var(--muted)',textTransform:'uppercase',letterSpacing:'.05em'}}>Rule</div>
+          <div style={{fontSize:13,fontWeight:600,marginTop:2}}>Revenue and Volume use the same approved monthly curve</div>
+        </div>
+      </div>
+
+      <table className="data">
+        <thead><tr>
+          <th style={{width:90}}>Month</th>
+          <th>Planning Rationale</th>
+          <th className="r" style={{width:120}}>Distribution %</th>
+          <th className="r" style={{width:150}}>Monthly Revenue</th>
+          <th className="r" style={{width:130}}>Monthly Volume</th>
+        </tr></thead>
+        <tbody>
+          {MONTHS.map((m,i)=>{
+            const pct=dist[i]||0;
+            const isCur=i===curMonthIdx;
+            return <tr key={m} style={isCur?{background:'#f0fdf4',borderLeft:'3px solid var(--teal)'}:{}}>
+              <td style={{fontWeight:600}}>
+                {m}
+                {isCur&&<div style={{fontSize:9,color:'var(--teal)',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em'}}>Current planning month</div>}
+              </td>
+              <td>
+                <input type="text" value={monthlyRationale[i]||''} onChange={e=>updateRationale(i,e.target.value)}
+                  placeholder="Why this month differs..."
+                  style={{width:'100%',padding:'6px 10px',border:'1px solid var(--line)',borderRadius:5,fontSize:12.5,fontFamily:'inherit',background:'#fafafa'}}/>
+              </td>
+              <td className="r">
+                <input type="number" value={pct} min={0} step={0.1} onChange={e=>updateDist(i,parseFloat(e.target.value)||0)}
+                  style={{width:70,padding:'6px 8px',border:'1px solid var(--line-strong)',borderRadius:5,fontSize:13,textAlign:'right',fontFamily:'inherit',fontWeight:600}}/>
+              </td>
+              <td className="r" style={{fontWeight:600}}>SAR {fmt(deptTarget?distTotal>0?deptTarget.revenue*(pct/distTotal):0:0)}</td>
+              <td className="r">{fmt(deptTarget?distTotal>0?deptTarget.volume*(pct/distTotal):0:0,2)}</td>
+            </tr>;
+          })}
+        </tbody>
+      </table>
+
+      {/* Current month approved snapshot */}
+      {deptTarget&&<div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:0,border:'1px solid var(--line)',borderRadius:8,marginTop:14,overflow:'hidden'}}>
+        <div style={{padding:'12px 16px',background:'#f9fafb'}}>
+          <div style={{fontSize:9,color:'var(--muted)',textTransform:'uppercase',letterSpacing:'.06em'}}>{month} Approved Snapshot</div>
+          <div style={{fontSize:14,fontWeight:700,marginTop:2}}>SAR {fmt(distTotal>0?deptTarget.revenue*((dist[curMonthIdx]||0)/distTotal):0)} Revenue</div>
+        </div>
+        <div style={{padding:'12px 16px',borderLeft:'1px solid var(--line)'}}>
+          <div style={{fontSize:9,color:'var(--muted)',textTransform:'uppercase',letterSpacing:'.06em'}}>Approved Volume</div>
+          <div style={{fontSize:14,fontWeight:700,marginTop:2}}>{fmt(distTotal>0?deptTarget.volume*((dist[curMonthIdx]||0)/distTotal):0,2)}</div>
+        </div>
+        <div style={{padding:'12px 16px',borderLeft:'1px solid var(--line)'}}>
+          <div style={{fontSize:9,color:'var(--muted)',textTransform:'uppercase',letterSpacing:'.06em'}}>Approved CPV</div>
+          <div style={{fontSize:14,fontWeight:700,marginTop:2}}>SAR {fmt(deptTarget.cpv,0)}</div>
+        </div>
+        <div style={{padding:'12px 16px',borderLeft:'1px solid var(--line)'}}>
+          <div style={{fontSize:9,color:'var(--muted)',textTransform:'uppercase',letterSpacing:'.06em'}}>Source</div>
+          <div style={{fontSize:14,fontWeight:700,marginTop:2}}>{targetVersion.split('—')[0].trim()} · {bu}</div>
+        </div>
+      </div>}
+
+      <div style={{display:'flex',gap:8,marginTop:12,alignItems:'center'}}>
+        <button className="btn sm" onClick={()=>{
+          setMonthlyDist(prev=>{const nd={...prev};nd[distDept]=[8.34,8.33,8.33,8.33,8.33,8.33,8.34,8.33,8.33,8.33,8.33,8.34];return nd;});
+          showToast("Even distribution applied");
+        }}>Even Distribution</button>
+        <button className="btn sm" onClick={()=>{
+          setMonthlyDist(prev=>{const nd={...prev};nd[distDept]=[...DEF];return nd;});
+          showToast("Default seasonality curve applied");
+        }}>Reset to Seasonality Curve</button>
+        <span style={{fontSize:11,color:'var(--muted)',marginLeft:'auto'}}>Each month's % is its share of the annual target — rationale is documented for governance &amp; audit</span>
+      </div>
+    </div>}
+
+    {isFinance&&<div className="actions-bar">
+      <button className="btn" onClick={()=>{setTargetVersion("v2.0 — Draft");showToast("New version created")}}>Create New Version</button>
+      <button className="btn primary" onClick={()=>{setTargetVersion("v2.0 — Approved");showToast("Targets approved and published")}}>Publish & Approve</button>
+    </div>}
+  </div>);
+}
+
+// ====== SCREEN 2: Setup & Calendar ======
+function ScreenSetup({params,setParams,vacationDays,setVacationDays,weights,setWeights,month,monthIdx,bu,buDepts,showToast}){
+  const [tab,setTab]=useState("structure");
+
+  const toggleVacation=(day)=>{
+    setVacationDays(prev=>{
+      const next=[...prev];
+      next[monthIdx]=[...next[monthIdx]];
+      if(next[monthIdx].includes(day)) next[monthIdx]=next[monthIdx].filter(d=>d!==day);
+      else next[monthIdx].push(day);
+      return next;
+    });
+  };
+
+  const updateParam=(dept,idx,val)=>{
+    setParams(prev=>{
+      const next=JSON.parse(JSON.stringify(prev));
+      next[dept][idx].value=val;
+      return next;
+    });
+  };
+
+  const firstDayOfWeek=new Date(2026,monthIdx,1).getDay();
+  const daysInMonth=MONTH_DAYS[monthIdx];
+  const workingDays=daysInMonth-vacationDays[monthIdx].length;
+
+  return(<div>
+    <div className="card">
+      <h2>Setup & Calendar</h2>
+      <div className="subtitle">Configure hospital structure parameters and mark vacation/holiday days. Changes apply to all downstream calculations.</div>
+    </div>
+
+    <div style={{marginBottom:16}}>
+      <div className="toggle-group">
+        <button className={`tg-btn ${tab==='structure'?'active':''}`} onClick={()=>setTab('structure')}>Hospital Structure</button>
+        <button className={`tg-btn ${tab==='calendar'?'active':''}`} onClick={()=>setTab('calendar')}>Calendar & Days</button>
+      </div>
+    </div>
+
+    {tab==='structure'&&<div>
+      <div className="card">
+        <h3 style={{marginBottom:14,fontSize:15}}>All Parameters — {bu}</h3>
+        <div className="param-grid">
+          {buDepts.filter(dept=>params[dept]).map(dept=>params[dept].map((p,i)=>
+            <div className="param-card" key={dept+p.name}>
+              <div className="pc-dept">{dept}</div>
+              <div className="pc-name">{p.name}</div>
+              <div className="pc-val">
+                <input type="number" value={p.value} step={p.name.includes("Stay")||p.name.includes("Avg")?0.1:1}
+                  onChange={e=>updateParam(dept,i,parseFloat(e.target.value)||0)}/>
+                <span className="pc-unit">{p.unit}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="actions-bar"><span/><button className="btn primary" onClick={()=>showToast("Structure saved")}>Save Changes</button></div>
+    </div>}
+
+    {tab==='calendar'&&<div>
+      <div className="stat-row">
+        <div className="stat-card"><div className="label">Month</div><div className="value">{month}</div></div>
+        <div className="stat-card"><div className="label">Total Days</div><div className="value">{daysInMonth}</div></div>
+        <div className="stat-card"><div className="label">Vacation Days</div><div className="value" style={{color:'var(--bad)'}}>{vacationDays[monthIdx].length}</div></div>
+        <div className="stat-card"><div className="label">Working Days</div><div className="value teal">{workingDays}</div></div>
+        <div className="stat-card">
+          <div className="label">Month Weight</div>
+          <div style={{display:'flex',alignItems:'center',gap:6}}>
+            <input type="number" value={weights[monthIdx]} step={0.05} min={0} max={2} style={{width:60,padding:'4px 6px',border:'1px solid var(--line-strong)',borderRadius:4,fontSize:16,fontWeight:700,textAlign:'center'}}
+              onChange={e=>{const v=parseFloat(e.target.value)||0;setWeights(prev=>{const n=[...prev];n[monthIdx]=v;return n;})}}/>
+          </div>
+        </div>
+      </div>
+
+      <div className="card">
+        <h3 style={{marginBottom:14,fontSize:15}}>Click a day to toggle vacation — {month} 2026</h3>
+        <div className="cal-grid">
+          {["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=><div className="cal-cell header" key={d}>{d}</div>)}
+          {Array.from({length:firstDayOfWeek}).map((_,i)=><div className="cal-cell empty" key={"e"+i}/>)}
+          {Array.from({length:daysInMonth}).map((_,i)=>{
+            const day=i+1;
+            const isVac=vacationDays[monthIdx].includes(day);
+            const dayOfWeek=(firstDayOfWeek+i)%7;
+            const isFriSat=dayOfWeek===5||dayOfWeek===6;
+            return <div key={day} className={`cal-cell day ${isVac?'vacation':'active'}`}
+              onClick={()=>toggleVacation(day)}
+              style={isFriSat&&!isVac?{background:'#fef9c3',color:'#854d0e'}:{}}>
+              {day}
+            </div>;
+          })}
+        </div>
+        <div style={{marginTop:10,fontSize:12,color:'var(--muted)'}}>
+          <span style={{display:'inline-block',width:12,height:12,background:'var(--good-light)',borderRadius:2,marginRight:4,verticalAlign:'middle'}}/> Working
+          <span style={{display:'inline-block',width:12,height:12,background:'#fee2e2',borderRadius:2,marginLeft:12,marginRight:4,verticalAlign:'middle'}}/> Vacation
+          <span style={{display:'inline-block',width:12,height:12,background:'#fef9c3',borderRadius:2,marginLeft:12,marginRight:4,verticalAlign:'middle'}}/> Weekend (working)
+        </div>
+      </div>
+      <div className="actions-bar"><span/><button className="btn primary" onClick={()=>showToast("Calendar saved")}>Save Calendar</button></div>
+    </div>}
+  </div>);
+}
+
+// ====== SCREEN 3: Charge Assumptions ======
+function ScreenCharge({cats,selected,setSelected,pctInput,setPctInput,applied,setApplied,showToast}){
+  const toggleCat=(i)=>setSelected(prev=>{const n=[...prev];n[i]=!n[i];return n;});
+  const applyBulk=()=>{
+    setApplied(prev=>prev.map((v,i)=>selected[i]?pctInput:v));
+    showToast(`Applied ${pctInput>0?'+':''}${pctInput}% to ${selected.filter(Boolean).length} categories`);
+  };
+  const selectedCount=selected.filter(Boolean).length;
+
+  return(<div>
+    <div className="card">
+      <h2>Charge Assumptions</h2>
+      <div className="subtitle">Select categories and apply a bulk % adjustment to the price list or utilization. Only applicable categories can be changed.</div>
+    </div>
+
+    <div className="card">
+      <div style={{display:'flex',gap:16,alignItems:'flex-end',marginBottom:18,padding:'14px 16px',background:'var(--amber-light)',borderRadius:6}}>
+        <div className="fg">
+          <label>Adjustment Type</label>
+          <select style={{minWidth:160}}><option>Price List Increase</option><option>Utilization Change</option></select>
+        </div>
+        <div className="fg">
+          <label>% Change</label>
+          <input type="number" value={pctInput} step={1} style={{width:80}} onChange={e=>setPctInput(parseFloat(e.target.value)||0)}/>
+        </div>
+        <button className="btn primary" onClick={applyBulk} disabled={selectedCount===0}>
+          Apply to {selectedCount} selected
+        </button>
+        <button className="btn sm" onClick={()=>setSelected(cats.map(()=>true))}>Select All</button>
+        <button className="btn sm" onClick={()=>setSelected(cats.map(()=>false))}>Clear</button>
+      </div>
+
+      <div>
+        {cats.map((cat,i)=>{
+          const adj=applied[i];
+          const newCharge=cat.base*(1+adj/100);
+          return <div className="charge-cat" key={cat.name}>
+            <input type="checkbox" checked={selected[i]} onChange={()=>toggleCat(i)}/>
+            <span className="cc-name">{cat.name}</span>
+            <span style={{fontSize:11,color:'var(--muted)'}}>
+              {cat.canPrice&&<span className="tag calc" style={{marginRight:4}}>Price</span>}
+              {cat.canUtil&&<span className="tag input">Util</span>}
+            </span>
+            <span className="cc-base">{fmt(cat.base,2)}</span>
+            {adj!==0&&<span style={{fontSize:12,fontWeight:600,color:adj>0?'var(--good)':'var(--bad)',width:60,textAlign:'right'}}>{adj>0?'+':''}{adj}%</span>}
+            <span className="cc-new">{fmt(newCharge,2)}</span>
+          </div>;
+        })}
+      </div>
+
+      <div style={{marginTop:14,padding:'12px 16px',background:'var(--teal-light)',borderRadius:6,display:'flex',justifyContent:'space-between'}}>
+        <div>
+          <span style={{fontSize:12,color:'var(--muted)'}}>Avg Baseline CPV:</span>
+          <strong style={{marginLeft:6}}>{fmt(cats.filter(c=>c.base>0).reduce((s,c)=>s+c.base,0)/cats.filter(c=>c.base>0).length,2)}</strong>
+        </div>
+        <div>
+          <span style={{fontSize:12,color:'var(--muted)'}}>Avg New CPV:</span>
+          <strong style={{marginLeft:6,color:'var(--teal)'}}>{fmt(cats.filter(c=>c.base>0).reduce((s,c,i)=>s+c.base*(1+applied[i]/100),0)/cats.filter(c=>c.base>0).length,2)}</strong>
+        </div>
+      </div>
+    </div>
+  </div>);
+}
+
+// ====== SCREEN 4: Plan Builder ======
+function ScreenPlanBuilder({dept,setDept,direction,setDirection,planKpis,setPlanKpis,expandedKpi,setExpandedKpi,linkedTactics,setLinkedTactics,tdLeads,setTdLeads,tdConv,setTdConv,tdNoshow,setTdNoshow,tdCpvAdj,setTdCpvAdj,tdLinkedTactics,setTdLinkedTactics,monthlyTargetRev,monthlyTargetVol,monthlyCap,yearlyTargets,month,role,buDepts,tasks,setTasks,showToast,setScreen,getMonthlyTarget}){
+  const [fmeItems,setFmeItems]=useState([]);
+
+  function setPlanDept(d){setDept(d);setDirection(null);setPlanKpis([]);setExpandedKpi(null);setFmeItems([]);}
+
+  if(!dept) return <DeptChooser setDept={setPlanDept} setDirection={setDirection} role={role} buDepts={buDepts}/>;
+  if(!direction) return <DirectionChooser dept={dept} setDept={setPlanDept} direction={direction} setDirection={setDirection} monthlyTargetRev={monthlyTargetRev} monthlyTargetVol={monthlyTargetVol} month={month}/>;
+
+  if(direction==='bottomup') return <BottomUpBuilder
+    dept={dept} setDept={setPlanDept}
+    planKpis={planKpis} setPlanKpis={setPlanKpis}
+    expandedKpi={expandedKpi} setExpandedKpi={setExpandedKpi}
+    linkedTactics={linkedTactics} setLinkedTactics={setLinkedTactics}
+    monthlyTargetRev={monthlyTargetRev} monthlyTargetVol={monthlyTargetVol}
+    monthlyCap={monthlyCap} month={month}
+    fmeItems={fmeItems} setFmeItems={setFmeItems}
+    tasks={tasks} setTasks={setTasks}
+    showToast={showToast} setScreen={setScreen} setDirection={setDirection}
+  />;
+
+  return <TopDownBuilder
+    dept={dept} setDept={setPlanDept}
+    tdLeads={tdLeads} setTdLeads={setTdLeads}
+    tdConv={tdConv} setTdConv={setTdConv}
+    tdNoshow={tdNoshow} setTdNoshow={setTdNoshow}
+    tdCpvAdj={tdCpvAdj} setTdCpvAdj={setTdCpvAdj}
+    tdLinkedTactics={tdLinkedTactics} setTdLinkedTactics={setTdLinkedTactics}
+    monthlyTargetRev={monthlyTargetRev} monthlyTargetVol={monthlyTargetVol}
+    monthlyCap={monthlyCap} yearlyTargets={yearlyTargets} month={month}
+    fmeItems={fmeItems} setFmeItems={setFmeItems}
+    tasks={tasks} setTasks={setTasks}
+    showToast={showToast} setScreen={setScreen} setDirection={setDirection}
+  />;
+}
+
+function DeptChooser({setDept,role,buDepts}){
+  const ICONS={OPD:'🏥',ER:'🚑',ICU:'🫀',IP:'🛏️',"Contact Center":'📞',Marketing:'📢',"BD / Corporate":'🤝',"Medical CRM":'📋'};
+  const FUNC_DESC={"Contact Center":"Inbound calls, DCC, call-to-booking conversion","Marketing":"Google Ads, social media, SEO, brand reach","BD / Corporate":"Corporate accounts, contracts, wellness packages","Medical CRM":"Follow-ups, recall, referral conversion per specialty"};
+
+  const roleToDepts = {
+    "OPD Manager": {medical:["OPD"],functions:[]},
+    "ER Manager": {medical:["ER"],functions:[]},
+    "Contact Center Manager": {medical:[],functions:["Contact Center","Medical CRM"]},
+    "Marketing Manager": {medical:[],functions:["Marketing"]},
+    "BD / Corporate Manager": {medical:[],functions:["BD / Corporate"]},
+    "Hospital Manager": {medical:buDepts,functions:FUNCTIONS},
+    "PMB / Finance": {medical:buDepts,functions:FUNCTIONS},
+  };
+  const access = roleToDepts[role] || {medical:buDepts,functions:FUNCTIONS};
+  const medDepts = access.medical.filter(d=>buDepts.includes(d));
+  const funcDepts = access.functions;
+
+  return <div>
+    <div className="card"><h2>Plan Builder</h2><div className="subtitle">Select the department or function you are planning for this month.</div></div>
+    {medDepts.length>0&&<div>
+      <div style={{fontSize:10,fontWeight:700,textTransform:'uppercase',letterSpacing:'.1em',color:'var(--muted)',marginBottom:8}}>Medical Departments</div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))',gap:14,marginBottom:20}}>
+        {medDepts.map(d=><div key={d} className="dir-card" onClick={()=>setDept(d)} style={{textAlign:'center'}}>
+          <div className="dir-icon" style={{fontSize:32}}>{ICONS[d]||'🏥'}</div>
+          <h3>{d}</h3>
+          <p style={{fontSize:12}}>Revenue target: {fmt(YEARLY_TARGETS[d]?.revenue)} SAR/yr</p>
+        </div>)}
+      </div>
+    </div>}
+    {funcDepts.length>0&&<div>
+      <div style={{fontSize:10,fontWeight:700,textTransform:'uppercase',letterSpacing:'.1em',color:'var(--muted)',marginBottom:8}}>Business Development Functions</div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))',gap:14}}>
+        {funcDepts.map(d=><div key={d} className="dir-card" onClick={()=>setDept(d)} style={{textAlign:'center'}}>
+          <div className="dir-icon" style={{fontSize:32}}>{ICONS[d]||'📊'}</div>
+          <h3>{d}</h3>
+          <p style={{fontSize:12}}>{FUNC_DESC[d]||''}</p>
+        </div>)}
+      </div>
+    </div>}
+  </div>;
+}
+
+function DirectionChooser({dept,setDept,setDirection,monthlyTargetRev,monthlyTargetVol,month}){
+  return <div>
+    <div className="card">
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+        <div><h2>{dept} — Plan Builder</h2><div className="subtitle">How do you want to build this month's plan?</div></div>
+        <button className="btn sm" onClick={()=>setDept(null)}>← Change Department</button>
+      </div>
+    </div>
+
+    <div className="stat-row">
+      <div className="stat-card"><div className="label">{month} Revenue Target</div><div className="value teal">{fmt(monthlyTargetRev)}</div><div className="sub">SAR</div></div>
+      <div className="stat-card"><div className="label">{month} Volume Target</div><div className="value">{fmt(monthlyTargetVol)}</div><div className="sub">patients</div></div>
+    </div>
+
+    <div className="dir-grid">
+      <div className="dir-card" onClick={()=>setDirection('bottomup')}>
+        <div className="dir-icon">↑</div>
+        <h3>Bottom-Up</h3>
+        <p>Pick the KPIs you can improve — set your target for each, link tactics, and see how they add up to revenue.</p>
+        <div className="example">"I can reduce no-shows from 14% to 10% and add evening slots to lift utilization — that gives me +12% revenue."</div>
+      </div>
+      <div className="dir-card" onClick={()=>setDirection('topdown')}>
+        <div className="dir-icon">↓</div>
+        <h3>Top-Down</h3>
+        <p>Start from your revenue target, break it into Volume × CPV, then drill into leads, conversion, and no-show rates needed to hit that volume.</p>
+        <div className="example">"I need {fmt(monthlyTargetVol)} patients. That means {fmt(Math.round(monthlyTargetVol/0.22/0.86))} leads at 22% conv."</div>
+      </div>
+    </div>
+    <div style={{display:'flex',alignItems:'center',gap:10,padding:'12px 16px',background:'#fffbeb',border:'1px solid var(--amber-light)',borderRadius:8,fontSize:12.5,color:'var(--amber-dark)'}}>
+      <span style={{background:'var(--amber)',color:'#fff',width:26,height:26,borderRadius:6,display:'flex',alignItems:'center',justifyContent:'center',fontSize:15,flexShrink:0}}>⚙</span>
+      <div>The <strong>Financial Modeler</strong> engine is built into both directions — use it inside the plan to validate any KPI assumption and project its revenue impact before committing.</div>
+    </div>
+  </div>;
+}
+
+// ====== FINANCIAL MODELER PANEL (embedded tool inside both builders) ======
+function FinancialModelerPanel({dept,monthlyTargetRev,fmeItems,setFmeItems}){
+  const kpis=DEPT_KPIS[dept]||[];
+  const [open,setOpen]=useState(false);
+  const [selectedKpi,setSelectedKpi]=useState('');
+  const [assumption,setAssumption]=useState('');
+  const [assumptionValue,setAssumptionValue]=useState(0);
+  const [validated,setValidated]=useState(null);
+  const [validating,setValidating]=useState(false);
+
+  const runValidation=()=>{
+    const k=kpis.find(x=>x.id===selectedKpi);
+    if(!k||!assumptionValue) return;
+    setValidating(true);setValidated(null);
+    setTimeout(()=>{
+      const pctChange=k.reduce?(-Math.abs(assumptionValue)):Math.abs(assumptionValue);
+      const newVal=k.reduce?k.current*(1-Math.abs(assumptionValue)/100):k.current*(1+assumptionValue/100);
+      const revImpactPct=Math.abs(pctChange)*k.el/100*100;
+      const projectedRevDelta=monthlyTargetRev*revImpactPct/100;
+      const feasibility=Math.abs(assumptionValue)<=15?'High':Math.abs(assumptionValue)<=30?'Medium':'Low';
+      const confidence=Math.abs(assumptionValue)<=10?92:Math.abs(assumptionValue)<=20?78:Math.abs(assumptionValue)<=30?61:42;
+      const riskLevel=Math.abs(assumptionValue)<=10?'Low':Math.abs(assumptionValue)<=25?'Moderate':'High';
+      setValidated({kpiId:k.id,kpiName:k.name,kpiUnit:k.unit,kpiCurrent:k.current,reduce:k.reduce,
+        assumption:assumption||(`Change ${k.name} by ${assumptionValue}%`),
+        pctChange,newVal,revImpactPct,projectedRevDelta,feasibility,confidence,riskLevel});
+      setValidating(false);
+    },1200);
+  };
+
+  const addValidated=()=>{
+    if(!validated) return;
+    setFmeItems(prev=>[...prev,{...validated,id:`FME-${Date.now()}`}]);
+    setSelectedKpi('');setAssumption('');setAssumptionValue(0);setValidated(null);setOpen(false);
+  };
+  const removeItem=(id)=>setFmeItems(prev=>prev.filter(x=>x.id!==id));
+  const k=kpis.find(x=>x.id===selectedKpi);
+
+  return <div className="fme-panel">
+    <div className="fme-head" onClick={()=>setOpen(!open)}>
+      <div style={{display:'flex',alignItems:'center',gap:10}}>
+        <div className="fme-icon">⚙</div>
+        <div>
+          <div style={{display:'flex',alignItems:'center',gap:8}}>
+            <strong style={{fontSize:13.5}}>Financial Modeler</strong>
+            <span className="fme-badge">Engine</span>
+          </div>
+          <div style={{fontSize:11.5,color:'var(--muted)'}}>Test any KPI assumption and let the engine project its revenue impact — then add it as a driver in this plan.</div>
+        </div>
+      </div>
+      <div style={{display:'flex',alignItems:'center',gap:10}}>
+        {fmeItems.length>0&&<span style={{fontSize:11,color:'var(--amber-dark)',fontWeight:600}}>{fmeItems.length} assumption{fmeItems.length>1?'s':''} added</span>}
+        <span style={{fontSize:14,color:'var(--amber-dark)'}}>{open?'▲':'▼'}</span>
+      </div>
+    </div>
+
+    {open&&<div className="fme-body">
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:12}}>
+        <div className="fg">
+          <label>Department / Function KPI</label>
+          <select value={selectedKpi} onChange={e=>{setSelectedKpi(e.target.value);setValidated(null);}}>
+            <option value="">— Choose a KPI —</option>
+            {kpis.map(x=><option key={x.id} value={x.id}>{x.name} (current: {x.current} {x.unit})</option>)}
+          </select>
+        </div>
+        <div className="fg">
+          <label>How will this change happen?</label>
+          <input type="text" value={assumption} onChange={e=>setAssumption(e.target.value)} placeholder="e.g. Increase referral activation through the approved channel plan"/>
+        </div>
+      </div>
+      {k&&<div style={{display:'flex',alignItems:'flex-end',gap:14,flexWrap:'wrap',background:'#fffbeb',border:'1px solid var(--amber-light)',borderRadius:8,padding:'12px 14px'}}>
+        <div className="fg" style={{flex:0}}>
+          <label>{k.reduce?'Decrease':'Increase'} by %</label>
+          <input type="number" value={assumptionValue} step={1} min={0} max={100}
+            onChange={e=>{setAssumptionValue(parseFloat(e.target.value)||0);setValidated(null);}}
+            style={{width:80,fontSize:15,fontWeight:700,textAlign:'center'}}/>
+        </div>
+        <div style={{fontSize:12.5}}>
+          <div style={{fontSize:10,color:'var(--muted)',textTransform:'uppercase'}}>Current → Proposed</div>
+          <strong>{k.current} {k.unit}</strong> → <strong style={{color:'var(--teal)'}}>{(k.reduce?k.current*(1-Math.abs(assumptionValue)/100):k.current*(1+assumptionValue/100)).toFixed(1)} {k.unit}</strong>
+        </div>
+        <div style={{fontSize:12.5}}>
+          <div style={{fontSize:10,color:'var(--muted)',textTransform:'uppercase'}}>Revenue Elasticity</div>
+          <strong style={{color:'var(--amber)'}}>{k.el}x</strong>
+        </div>
+        <button className="btn primary" onClick={runValidation} disabled={!assumptionValue||validating}
+          style={{marginLeft:'auto',background:'var(--amber)',borderColor:'var(--amber)'}}>
+          {validating?'Validating…':'⚙ Validate with Engine'}
+        </button>
+      </div>}
+
+      {validated&&<div style={{marginTop:12,border:'1px solid #bbf7d0',background:'#f0fdf4',borderRadius:8,padding:'12px 14px'}}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:10}}>
+          <div style={{display:'flex',alignItems:'center',gap:8}}>
+            <span style={{color:'var(--good)',fontSize:15}}>✓</span>
+            <strong style={{fontSize:13}}>Financial relationship validated</strong>
+            <span style={{fontSize:10,color:'var(--muted)'}}>· Validation ID FM-{dept.replace(/[^A-Z]/g,'').slice(0,3)||'KPI'}-{validated.kpiId.toUpperCase().slice(0,6)}</span>
+          </div>
+          <span className={`tag ${validated.feasibility==='High'?'approved':validated.feasibility==='Medium'?'warning':'danger'}`} style={{fontSize:9}}>Feasibility: {validated.feasibility}</span>
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:10,marginBottom:10}}>
+          <div className="fme-metric"><span>Revenue Impact</span><strong style={{color:'var(--good)'}}>+{validated.revImpactPct.toFixed(1)}%</strong><em>+{fmt(validated.projectedRevDelta)} SAR/mo</em></div>
+          <div className="fme-metric"><span>Proposed KPI</span><strong>{validated.newVal.toFixed(1)} {validated.kpiUnit}</strong><em>from {validated.kpiCurrent} {validated.kpiUnit}</em></div>
+          <div className="fme-metric"><span>Model Confidence</span><strong style={{color:'var(--purple)'}}>{validated.confidence}%</strong><em>based on elasticity</em></div>
+          <div className="fme-metric"><span>Risk Level</span><strong style={{color:validated.riskLevel==='Low'?'var(--good)':validated.riskLevel==='Moderate'?'var(--warn)':'var(--bad)'}}>{validated.riskLevel}</strong><em>change magnitude</em></div>
+        </div>
+        <div style={{display:'flex',justifyContent:'flex-end',gap:8}}>
+          <button className="btn sm" onClick={()=>setValidated(null)}>Discard</button>
+          <button className="btn sm primary" onClick={addValidated} style={{background:'var(--amber)',borderColor:'var(--amber)'}}>+ Add Validated Assumption to Plan</button>
+        </div>
+      </div>}
+
+      {fmeItems.length>0&&<div style={{marginTop:12}}>
+        <div style={{fontSize:10,fontWeight:700,textTransform:'uppercase',letterSpacing:'.06em',color:'var(--muted)',marginBottom:6}}>Validated Assumptions in this Plan</div>
+        {fmeItems.map(it=><div key={it.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',border:'1px solid var(--amber-light)',background:'#fffbeb',borderRadius:6,padding:'8px 12px',marginBottom:6}}>
+          <div>
+            <strong style={{fontSize:12.5}}>{it.kpiName}</strong> <span style={{fontSize:11,color:'var(--muted)'}}>{it.reduce?'↓':'↑'}{Math.abs(it.pctChange).toFixed(1)}% → {it.newVal.toFixed(1)} {it.kpiUnit}</span>
+            <div style={{fontSize:11,color:'var(--muted)'}}>{it.assumption}</div>
+          </div>
+          <div style={{display:'flex',alignItems:'center',gap:10}}>
+            <span style={{color:'var(--good)',fontWeight:700,fontSize:12}}>+{it.revImpactPct.toFixed(1)}%</span>
+            <button className="btn sm danger" style={{padding:'2px 8px',fontSize:11}} onClick={()=>removeItem(it.id)}>×</button>
+          </div>
+        </div>)}
+      </div>}
+    </div>}
+  </div>;
+}
+
+// ====== BOTTOM-UP BUILDER ======
+function BottomUpBuilder({dept,setDept,planKpis,setPlanKpis,expandedKpi,setExpandedKpi,linkedTactics,setLinkedTactics,monthlyTargetRev,monthlyTargetVol,monthlyCap,month,fmeItems,setFmeItems,tasks,setTasks,showToast,setScreen,setDirection}){
+  const kpis = DEPT_KPIS[dept]||[];
+  const fmeImpact = (fmeItems||[]).reduce((s,it)=>s+it.revImpactPct,0);
+  const totalRevImpact = planKpis.reduce((s,pk)=>s+pk.revImpact,0) + fmeImpact;
+  const projectedRev = monthlyTargetRev*(1+totalRevImpact/100);
+  const coverage = monthlyTargetRev>0?(projectedRev/monthlyTargetRev*100):0;
+
+  const addKpi=(kpiId,target)=>{
+    const k=kpis.find(x=>x.id===kpiId);
+    if(!k) return;
+    const diff=k.reduce?(k.current-target):(target-k.current);
+    const pctChange=k.current>0?(diff/k.current*100):target;
+    const revImpact=pctChange*k.el/100*100;
+    setPlanKpis(prev=>[...prev.filter(p=>p.kpiId!==kpiId),{kpiId,target,revImpact,pctChange}]);
+  };
+
+  const removeKpi=(kpiId)=>{
+    setPlanKpis(prev=>prev.filter(p=>p.kpiId!==kpiId));
+    setLinkedTactics(prev=>{const n={...prev};delete n[kpiId];return n;});
+  };
+
+  const linkTactic=(kpiId,tacticId)=>{
+    setLinkedTactics(prev=>({...prev,[kpiId]:[...(prev[kpiId]||[]),tacticId]}));
+  };
+  const unlinkTactic=(kpiId,tacticId)=>{
+    setLinkedTactics(prev=>({...prev,[kpiId]:(prev[kpiId]||[]).filter(t=>t!==tacticId)}));
+  };
+
+  const sendToExecution=()=>{
+    const newTasks=[];
+    planKpis.forEach(pk=>{
+      const k=kpis.find(x=>x.id===pk.kpiId);
+      const tacs=linkedTactics[pk.kpiId]||[];
+      if(tacs.length===0){
+        newTasks.push({id:`T-${Date.now()}-${pk.kpiId}`,kpiName:k.name,kpiTarget:pk.target,kpiUnit:k.unit,kpiCurrent:k.current,revImpact:pk.revImpact,tacticId:null,tacticName:"No tactic linked",tacticType:null,processKpi:null,processBaseline:null,processUnit:null,status:"Draft",dept,month,subTasks:[{owner:'',dueDate:'',description:'',processTarget:''}]});
+      } else {
+        tacs.forEach(tid=>{
+          const tac=TACTICS_POCS.find(t=>t.id===tid);
+          newTasks.push({id:`T-${Date.now()}-${tid}`,kpiName:k.name,kpiTarget:pk.target,kpiUnit:k.unit,kpiCurrent:k.current,revImpact:pk.revImpact/tacs.length,tacticId:tid,tacticName:tac?`[${tac.type}] ${tac.name}`:"",tacticType:tac?.type,processKpi:tac?.processKpi,processBaseline:tac?.processBaseline,processUnit:tac?.processUnit,status:"Draft",dept,month,subTasks:[{owner:'',dueDate:'',description:'',processTarget:''}]});
+        });
+      }
+    });
+    (fmeItems||[]).forEach(it=>{
+      newTasks.push({id:`T-${Date.now()}-${it.id}`,kpiName:it.kpiName,kpiTarget:it.newVal,kpiUnit:it.kpiUnit,kpiCurrent:it.kpiCurrent,revImpact:it.revImpactPct,tacticId:null,tacticName:`[Financial Modeler] ${it.assumption}`,tacticType:'FME',processKpi:null,processBaseline:null,processUnit:null,status:"Draft",dept,month,fmeValidated:true,subTasks:[{owner:'',dueDate:'',description:it.assumption,processTarget:String(it.newVal)}]});
+    });
+    setTasks(prev=>[...prev,...newTasks]);
+    showToast(`${newTasks.length} tactics sent to Execution Plan`);
+    setScreen(5);
+  };
+
+  return <div>
+    <div className="card">
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+        <div><h2>{dept} — Bottom-Up Plan</h2><div className="subtitle">Pick KPIs to improve, set targets, link tactics. Watch your revenue grow.</div></div>
+        <div><button className="btn sm" onClick={()=>setDirection(null)} style={{marginRight:8}}>← Change Direction</button><button className="btn sm" onClick={()=>setDept(null)}>Change Dept</button></div>
+      </div>
+    </div>
+
+    <div className="impact-tracker">
+      <h3>Revenue Impact — {month}</h3>
+      <div className="big pos">{totalRevImpact>=0?'+':''}{totalRevImpact.toFixed(1)}% Revenue</div>
+      <div style={{fontSize:13,color:'#c5d3d8',marginTop:4}}>Target: {fmt(monthlyTargetRev)} → Projected: {fmt(projectedRev)} SAR</div>
+      <div className="impact-grid">
+        <div className="impact-cell"><div className="ic-l">KPIs Set</div><div className="ic-v">{planKpis.length}</div></div>
+        <div className="impact-cell"><div className="ic-l">Tactics Linked</div><div className="ic-v">{Object.values(linkedTactics).flat().length}</div></div>
+        <div className="impact-cell"><div className="ic-l">Volume Impact</div><div className="ic-v">{fmtPct(totalRevImpact*0.8)}</div></div>
+        <div className="impact-cell"><div className="ic-l">Coverage</div><div className="ic-v">{coverage.toFixed(0)}%</div></div>
+      </div>
+      <div className="cov-wrap">
+        <div className="cov-bar"><div className={`cov-fill ${coverage>=100?'over':coverage>=70?'good':'warn'}`} style={{width:Math.min(coverage,100)+'%'}}/></div>
+        <div className="cov-msg">{coverage>=100?'Target covered':'Need '+(100-coverage).toFixed(0)+'% more to cover target'}</div>
+      </div>
+    </div>
+
+    {kpis.map(k=>{
+      const pk=planKpis.find(p=>p.kpiId===k.id);
+      const isExpanded=expandedKpi===k.id;
+      const tacs=linkedTactics[k.id]||[];
+      const relevantTactics=TACTICS_POCS.filter(t=>t.kpi===k.id);
+
+      return <div className="kpi-builder" key={k.id}>
+        <div className="kpi-header" onClick={()=>setExpandedKpi(isExpanded?null:k.id)}>
+          <div className="kpi-left">
+            <span className="tag" style={{background:k.category==='capacity'?'#dbeafe':k.category==='conversion'?'#fce7f3':k.category==='demand'?'#fef3c7':'#ede9fe',color:k.category==='capacity'?'#1e40af':k.category==='conversion'?'#be185d':k.category==='demand'?'#92400e':'#7c3aed',fontSize:9}}>{k.category}</span>
+            <div>
+              <div className="kpi-name">{k.name}</div>
+              <div className="kpi-current">Current: {k.current} {k.unit} · Historical: {k.historical} {k.unit}</div>
+            </div>
+          </div>
+          <div style={{display:'flex',alignItems:'center',gap:12}}>
+            {pk&&<span className="kpi-impact" style={{color:'var(--good)'}}>{fmtPct(pk.revImpact)} rev</span>}
+            {tacs.length>0&&<span style={{fontSize:11,color:'var(--muted)'}}>{tacs.length} tactic{tacs.length>1?'s':''}</span>}
+            <span style={{fontSize:16,color:'var(--muted)'}}>{isExpanded?'▲':'▼'}</span>
+          </div>
+        </div>
+
+        {isExpanded&&<div className="kpi-body">
+          <div style={{fontSize:12,color:'var(--muted)',marginBottom:12}}>{k.desc}</div>
+          <div className="kpi-row" style={{gridTemplateColumns:'1fr 1fr 1fr 1fr'}}>
+            <div className="kpi-mini">Current<div className="v">{k.current} {k.unit}</div></div>
+            <div className="kpi-mini">Historical<div className="v">{k.historical} {k.unit}</div></div>
+            <div className="kpi-mini">
+              Your Target
+              <div style={{marginTop:4}}>
+                <input type="number" value={pk?.target||''} placeholder={k.current}
+                  style={{width:90,padding:'6px 8px',border:'1px solid var(--line-strong)',borderRadius:4,fontSize:14,fontWeight:600}}
+                  onChange={e=>{const v=parseFloat(e.target.value);if(!isNaN(v))addKpi(k.id,v);}}
+                />
+                <span style={{fontSize:11,color:'var(--muted)',marginLeft:4}}>{k.unit}</span>
+              </div>
+            </div>
+            <div className="kpi-mini">
+              Revenue Impact
+              <div className="v" style={{color:pk&&pk.revImpact>0?'var(--good)':pk&&pk.revImpact<0?'var(--bad)':'var(--muted)'}}>
+                {pk?fmtPct(pk.revImpact):'—'}
+              </div>
+            </div>
+          </div>
+
+          {pk&&<div style={{marginTop:8}}>
+            <div style={{fontSize:12,fontWeight:600,color:'var(--muted)',textTransform:'uppercase',letterSpacing:'.04em',marginBottom:8}}>Linked Tactics & POCs</div>
+            {tacs.map(tid=>{
+              const tac=TACTICS_POCS.find(t=>t.id===tid);
+              if(!tac) return null;
+              return <div className={`tactic-link ${tac.type==='POC'?'poc':''}`} key={tid}>
+                <div className="tl-head">
+                  <div><span className={`tag ${tac.type.toLowerCase()}`}>{tac.type}</span> <span className="tl-name" style={{marginLeft:6}}>{tac.id} — {tac.name}</span></div>
+                  <button className="btn sm danger" onClick={()=>unlinkTactic(k.id,tid)}>Unlink</button>
+                </div>
+                <div className="tl-kpi">Process KPI: <strong>{tac.processKpi}</strong> (baseline: {tac.processBaseline} {tac.processUnit})</div>
+              </div>;
+            })}
+            {relevantTactics.filter(t=>!tacs.includes(t.id)).length>0&&<div style={{marginTop:8}}>
+              <select style={{padding:'6px 10px',border:'1px solid var(--line-strong)',borderRadius:4,fontSize:12,fontFamily:'inherit',minWidth:300}}
+                onChange={e=>{if(e.target.value)linkTactic(k.id,e.target.value);e.target.value='';}}
+                defaultValue="">
+                <option value="">+ Link a Tactic or POC...</option>
+                {relevantTactics.filter(t=>!tacs.includes(t.id)).map(t=>
+                  <option key={t.id} value={t.id}>[{t.type}] {t.id} — {t.name}</option>
+                )}
+              </select>
+            </div>}
+          </div>}
+          {pk&&<div style={{textAlign:'right',marginTop:10}}><button className="btn sm danger" onClick={()=>removeKpi(k.id)}>Remove KPI from plan</button></div>}
+        </div>}
+      </div>;
+    })}
+
+    <FinancialModelerPanel dept={dept} monthlyTargetRev={monthlyTargetRev} fmeItems={fmeItems} setFmeItems={setFmeItems}/>
+
+    {(planKpis.length>0||fmeItems.length>0)&&<div className="actions-bar">
+      <span style={{fontSize:13,color:'var(--muted)'}}>{planKpis.length} KPIs · {Object.values(linkedTactics).flat().length} tactics{fmeItems.length>0?` · ${fmeItems.length} modeler assumption${fmeItems.length>1?'s':''}`:''}</span>
+      <button className="btn primary" onClick={sendToExecution}>Proceed to Execution Plan →</button>
+    </div>}
+  </div>;
+}
+
+// ====== TOP-DOWN BUILDER ======
+function TopDownBuilder({dept,setDept,tdLeads,setTdLeads,tdConv,setTdConv,tdNoshow,setTdNoshow,tdCpvAdj,setTdCpvAdj,tdLinkedTactics,setTdLinkedTactics,monthlyTargetRev,monthlyTargetVol,monthlyCap,yearlyTargets,month,fmeItems,setFmeItems,tasks,setTasks,showToast,setScreen,setDirection}){
+  const cpvBase=yearlyTargets[dept]?.cpv||834.78;
+  const cpvNew=cpvBase*(1+tdCpvAdj/100);
+  const volNeeded=cpvNew>0?monthlyTargetRev/cpvNew:0;
+  const grossBookings=tdConv>0?volNeeded/((tdConv/100)*(1-tdNoshow/100)):0;
+  const leadsNeeded=grossBookings;
+  const leadsGap=leadsNeeded-tdLeads;
+  const achievableVol=tdLeads*(tdConv/100)*(1-tdNoshow/100);
+  const fmeImpact = (fmeItems||[]).reduce((s,it)=>s+it.revImpactPct,0);
+  const achievableRev=achievableVol*cpvNew*(1+fmeImpact/100);
+  const coverage=monthlyTargetRev>0?(achievableRev/monthlyTargetRev*100):0;
+
+  const linkTd=(nodeId,tacticId)=>{setTdLinkedTactics(prev=>({...prev,[nodeId]:[...(prev[nodeId]||[]),tacticId]}))};
+  const unlinkTd=(nodeId,tacticId)=>{setTdLinkedTactics(prev=>({...prev,[nodeId]:(prev[nodeId]||[]).filter(t=>t!==tacticId)}))};
+
+  const sendToExecution=()=>{
+    const nodes=[
+      {node:'leads',kpiName:'Total Leads',target:tdLeads,unit:'leads',current:4200},
+      {node:'conv',kpiName:'Booking Conversion',target:tdConv,unit:'%',current:22},
+      {node:'noshow',kpiName:'No-Show Rate',target:tdNoshow,unit:'%',current:14},
+      {node:'cpv',kpiName:'CPV Adjustment',target:tdCpvAdj,unit:'%',current:0},
+    ];
+    const newTasks=[];
+    nodes.forEach(n=>{
+      const tacs=tdLinkedTactics[n.node]||[];
+      if(tacs.length===0){
+        newTasks.push({id:`T-${Date.now()}-${n.node}`,kpiName:n.kpiName,kpiTarget:n.target,kpiUnit:n.unit,kpiCurrent:n.current,revImpact:0,tacticId:null,tacticName:"No tactic linked",tacticType:null,processKpi:null,processBaseline:null,processUnit:null,status:"Draft",dept,month,subTasks:[{owner:'',dueDate:'',description:'',processTarget:''}]});
+      } else {
+        tacs.forEach(tid=>{
+          const tac=TACTICS_POCS.find(t=>t.id===tid);
+          newTasks.push({id:`T-${Date.now()}-${tid}-${n.node}`,kpiName:n.kpiName,kpiTarget:n.target,kpiUnit:n.unit,kpiCurrent:n.current,revImpact:0,tacticId:tid,tacticName:tac?`[${tac.type}] ${tac.name}`:'',tacticType:tac?.type,processKpi:tac?.processKpi,processBaseline:tac?.processBaseline,processUnit:tac?.processUnit,status:"Draft",dept,month,subTasks:[{owner:'',dueDate:'',description:'',processTarget:''}]});
+        });
+      }
+    });
+    (fmeItems||[]).forEach(it=>{
+      newTasks.push({id:`T-${Date.now()}-${it.id}`,kpiName:it.kpiName,kpiTarget:it.newVal,kpiUnit:it.kpiUnit,kpiCurrent:it.kpiCurrent,revImpact:it.revImpactPct,tacticId:null,tacticName:`[Financial Modeler] ${it.assumption}`,tacticType:'FME',processKpi:null,processBaseline:null,processUnit:null,status:"Draft",dept,month,fmeValidated:true,subTasks:[{owner:'',dueDate:'',description:it.assumption,processTarget:String(it.newVal)}]});
+    });
+    setTasks(prev=>[...prev,...newTasks]);
+    showToast(`${newTasks.length} tactics sent to Execution Plan`);
+    setScreen(5);
+  };
+
+  return <div>
+    <div className="card">
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+        <div><h2>{dept} — Top-Down Plan</h2><div className="subtitle">Your revenue target is fixed. Work backwards through Volume, Leads, Conversion, and CPV to build a plan that hits it.</div></div>
+        <div><button className="btn sm" onClick={()=>setDirection(null)} style={{marginRight:8}}>← Change Direction</button><button className="btn sm" onClick={()=>setDept(null)}>Change Dept</button></div>
+      </div>
+    </div>
+
+    <div className="impact-tracker">
+      <h3>Target vs. Achievable — {month}</h3>
+      <div style={{display:'flex',gap:40,alignItems:'flex-end'}}>
+        <div><div style={{fontSize:11,color:'#8fb4c2'}}>Target Revenue</div><div className="big" style={{color:'#fff'}}>{fmt(monthlyTargetRev)}</div></div>
+        <div><div style={{fontSize:11,color:'#8fb4c2'}}>Achievable Revenue</div><div className={`big ${achievableRev>=monthlyTargetRev?'pos':'neg'}`}>{fmt(achievableRev)}</div></div>
+        <div><div style={{fontSize:11,color:'#8fb4c2'}}>Gap</div><div className={`big ${achievableRev>=monthlyTargetRev?'pos':'neg'}`}>{achievableRev>=monthlyTargetRev?'Covered':fmt(monthlyTargetRev-achievableRev)+' short'}</div></div>
+      </div>
+      <div className="cov-wrap">
+        <div className="cov-bar"><div className={`cov-fill ${coverage>=100?'over':coverage>=70?'good':'warn'}`} style={{width:Math.min(coverage,100)+'%'}}/></div>
+        <div className="cov-msg">Coverage: {coverage.toFixed(1)}%</div>
+      </div>
+    </div>
+
+    <div className="td-tree">
+      {/* Level 1: Revenue */}
+      <div className="td-node l1">
+        <div className="tn-head"><div className="tn-name">Revenue = Volume × CPV</div><span className="tag approved">Target</span></div>
+        <div className="tn-row">
+          <div><span className="tn-label">Target Revenue:</span> <span className="tn-val">{fmt(monthlyTargetRev)} SAR</span></div>
+          <div><span className="tn-label">Required Volume:</span> <span className="tn-val">{fmt(volNeeded)} patients</span></div>
+          <div><span className="tn-label">Target CPV:</span> <span className="tn-val">{fmt(cpvNew,2)} SAR</span></div>
+        </div>
+      </div>
+
+      {/* Level 2: Volume breakdown */}
+      <div className="td-node l2">
+        <div className="tn-head"><div className="tn-name">Volume = Leads × Conversion × (1 − No-Show)</div></div>
+        <div className="tn-row" style={{flexWrap:'wrap',gap:12}}>
+          <div style={{display:'flex',alignItems:'center',gap:6}}>
+            <span className="tn-label">Leads:</span>
+            <input type="number" value={tdLeads} onChange={e=>setTdLeads(parseFloat(e.target.value)||0)}/>
+            <span style={{fontSize:11,color:'var(--muted)'}}>current: 4,200</span>
+          </div>
+          <div style={{display:'flex',alignItems:'center',gap:6}}>
+            <span className="tn-label">Conv %:</span>
+            <input type="number" value={tdConv} step={1} onChange={e=>setTdConv(parseFloat(e.target.value)||0)} style={{width:65}}/>
+            <span style={{fontSize:11,color:'var(--muted)'}}>current: 22%</span>
+          </div>
+          <div style={{display:'flex',alignItems:'center',gap:6}}>
+            <span className="tn-label">No-Show %:</span>
+            <input type="number" value={tdNoshow} step={1} onChange={e=>setTdNoshow(parseFloat(e.target.value)||0)} style={{width:65}}/>
+            <span style={{fontSize:11,color:'var(--muted)'}}>current: 14%</span>
+          </div>
+        </div>
+        <div style={{marginTop:8,fontSize:12.5}}>
+          <span style={{color:'var(--muted)'}}>Achievable Volume:</span> <strong style={{color:'var(--teal)'}}>{fmt(achievableVol)} patients</strong>
+          <span style={{marginLeft:16,color:'var(--muted)'}}>vs needed:</span> <strong>{fmt(volNeeded)}</strong>
+          <span className={`growth ${achievableVol>=volNeeded?'pos':'neg'}`} style={{marginLeft:8}}>{achievableVol>=volNeeded?'✓ Covered':'↓ Gap: '+fmt(volNeeded-achievableVol)}</span>
+        </div>
+        {/* Tactic linking for leads/conv/noshow */}
+        {['leads','conv','noshow'].map(nodeId=>{
+          const label={leads:'Increase Leads',conv:'Improve Conversion',noshow:'Reduce No-Shows'}[nodeId];
+          const relevantKpi={leads:'leads-total',conv:'booking-conv',noshow:'noshow'}[nodeId];
+          const relevant=TACTICS_POCS.filter(t=>t.kpi===relevantKpi);
+          const linked=tdLinkedTactics[nodeId]||[];
+          return <div key={nodeId} style={{marginTop:10,paddingTop:8,borderTop:'1px solid var(--line)'}}>
+            <div style={{fontSize:11,fontWeight:600,color:'var(--muted)',textTransform:'uppercase',marginBottom:4}}>Tactics to {label}</div>
+            {linked.map(tid=>{const tac=TACTICS_POCS.find(t=>t.id===tid);return tac?<div className={`tactic-link ${tac.type==='POC'?'poc':''}`} key={tid} style={{marginBottom:4}}>
+              <div className="tl-head"><div><span className={`tag ${tac.type.toLowerCase()}`}>{tac.type}</span> <span className="tl-name" style={{marginLeft:6}}>{tac.name}</span></div><button className="btn sm danger" onClick={()=>unlinkTd(nodeId,tid)}>×</button></div>
+              <div className="tl-kpi">Process KPI: <strong>{tac.processKpi}</strong> (baseline: {tac.processBaseline} {tac.processUnit})</div>
+            </div>:null})}
+            {relevant.filter(t=>!linked.includes(t.id)).length>0&&<select style={{padding:'4px 8px',border:'1px solid var(--line-strong)',borderRadius:4,fontSize:11,fontFamily:'inherit'}} onChange={e=>{if(e.target.value)linkTd(nodeId,e.target.value);e.target.value='';}} defaultValue="">
+              <option value="">+ Link tactic...</option>
+              {relevant.filter(t=>!linked.includes(t.id)).map(t=><option key={t.id} value={t.id}>[{t.type}] {t.name}</option>)}
+            </select>}
+          </div>;
+        })}
+      </div>
+
+      {/* Level 3: CPV */}
+      <div className="td-node l3">
+        <div className="tn-head"><div className="tn-name">CPV Adjustment</div></div>
+        <div className="tn-row">
+          <div style={{display:'flex',alignItems:'center',gap:6}}>
+            <span className="tn-label">CPV Uplift %:</span>
+            <input type="number" value={tdCpvAdj} step={1} onChange={e=>setTdCpvAdj(parseFloat(e.target.value)||0)} style={{width:65}}/>
+          </div>
+          <div><span className="tn-label">Base CPV:</span> <span className="tn-val">{fmt(cpvBase,2)}</span></div>
+          <div><span className="tn-label">New CPV:</span> <span className="tn-val" style={{color:'var(--teal)'}}>{fmt(cpvNew,2)}</span></div>
+        </div>
+        {(()=>{
+          const linked=tdLinkedTactics['cpv']||[];
+          const relevant=TACTICS_POCS.filter(t=>t.kpi==='avg-rev-case');
+          return <div style={{marginTop:8}}>
+            {linked.map(tid=>{const tac=TACTICS_POCS.find(t=>t.id===tid);return tac?<div className={`tactic-link ${tac.type==='POC'?'poc':''}`} key={tid} style={{marginBottom:4}}>
+              <div className="tl-head"><div><span className={`tag ${tac.type.toLowerCase()}`}>{tac.type}</span> <span className="tl-name" style={{marginLeft:6}}>{tac.name}</span></div><button className="btn sm danger" onClick={()=>unlinkTd('cpv',tid)}>×</button></div>
+            </div>:null})}
+            {relevant.filter(t=>!linked.includes(t.id)).length>0&&<select style={{padding:'4px 8px',border:'1px solid var(--line-strong)',borderRadius:4,fontSize:11,fontFamily:'inherit'}} onChange={e=>{if(e.target.value)linkTd('cpv',e.target.value);e.target.value='';}} defaultValue="">
+              <option value="">+ Link tactic for CPV...</option>
+              {relevant.filter(t=>!linked.includes(t.id)).map(t=><option key={t.id} value={t.id}>[{t.type}] {t.name}</option>)}
+            </select>}
+          </div>;
+        })()}
+      </div>
+    </div>
+
+    <FinancialModelerPanel dept={dept} monthlyTargetRev={monthlyTargetRev} fmeItems={fmeItems} setFmeItems={setFmeItems}/>
+
+    <div className="actions-bar">
+      <span style={{fontSize:13,color:'var(--muted)'}}>{Object.values(tdLinkedTactics).flat().length} tactics linked{fmeItems.length>0?` · ${fmeItems.length} modeler assumption${fmeItems.length>1?'s':''}`:''}</span>
+      <button className="btn primary" onClick={sendToExecution}>Proceed to Execution Plan →</button>
+    </div>
+  </div>;
+}
+
+// ====== SCREEN 5: Execution Plan ======
+function ScreenExecution({tasks,setTasks,showToast}){
+  const updateTask=(idx,field,val)=>{setTasks(prev=>prev.map((t,i)=>i===idx?{...t,[field]:val}:t))};
+  const updateSubTask=(idx,si,field,val)=>{setTasks(prev=>prev.map((t,i)=>{
+    if(i!==idx) return t;
+    const subs=[...(t.subTasks||[])];
+    subs[si]={...subs[si],[field]:val};
+    return {...t,subTasks:subs};
+  }))};
+  const addSubTask=(idx)=>{setTasks(prev=>prev.map((t,i)=>{
+    if(i!==idx) return t;
+    const subs=[...(t.subTasks||[])];
+    subs.push({owner:'',dueDate:'',description:'',processTarget:''});
+    return {...t,subTasks:subs};
+  }))};
+  const removeSubTask=(idx,si)=>{setTasks(prev=>prev.map((t,i)=>{
+    if(i!==idx) return t;
+    const subs=[...(t.subTasks||[])];
+    subs.splice(si,1);
+    return {...t,subTasks:subs};
+  }))};
+  const removeTactic=(idx)=>{setTasks(prev=>prev.filter((_,i)=>i!==idx))};
+
+  const totalSubTasks=tasks.reduce((s,t)=>s+(t.subTasks?.length||0),0);
+
+  return <div>
+    <div className="card">
+      <h2>Execution Plan</h2>
+      <div className="subtitle">Each tactic or POC can have multiple tasks. Add task lines, assign owners, set due dates. Submit when ready for approval.</div>
+    </div>
+
+    {tasks.length===0?<div className="empty-state">No tactics yet. Build a plan in the Plan Builder first, then come back here.</div>:
+    <div>
+      <div className="stat-row">
+        <div className="stat-card"><div className="label">Tactics / POCs</div><div className="value">{tasks.length}</div></div>
+        <div className="stat-card"><div className="label">Total Tasks</div><div className="value teal">{totalSubTasks}</div></div>
+        <div className="stat-card"><div className="label">Draft</div><div className="value" style={{color:'var(--warn)'}}>{tasks.filter(t=>t.status==='Draft').length}</div></div>
+        <div className="stat-card"><div className="label">Department</div><div className="value">{tasks[0]?.dept||'—'}</div><div className="sub">{tasks[0]?.month||''}</div></div>
+      </div>
+
+      {tasks.map((task,idx)=><div className="task-row" key={task.id} style={{padding:0,overflow:'hidden'}}>
+        <div style={{padding:'14px 18px',background:'#f9fafb',borderBottom:'1px solid var(--line)'}}>
+          <div className="tr-head" style={{marginBottom:4}}>
+            <div>
+              {task.tacticType&&task.tacticType!=='FME'&&<span className={`tag ${task.tacticType.toLowerCase()}`}>{task.tacticType}</span>}
+              {task.fmeValidated&&<span style={{background:'linear-gradient(135deg,var(--amber),var(--amber-dark))',color:'#fff',fontSize:8,fontWeight:700,padding:'3px 8px',borderRadius:10,letterSpacing:'.06em',textTransform:'uppercase',marginRight:4}}>Financial Modeler Engine</span>}
+              <span className={`tag ${task.status.toLowerCase()}`} style={{marginLeft:4}}>{task.status}</span>
+              <span className="tr-title" style={{marginLeft:8}}>{task.tacticName||task.kpiName}</span>
+            </div>
+            <button className="btn sm danger" onClick={()=>removeTactic(idx)}>Remove</button>
+          </div>
+          <div style={{fontSize:12,color:'var(--muted)'}}>
+            KPI: <strong style={{color:'var(--ink)'}}>{task.kpiName}</strong> ({task.kpiCurrent} → {task.kpiTarget} {task.kpiUnit})
+            {task.processKpi&&<span style={{marginLeft:12}}>Process KPI: <strong style={{color:'var(--ink)'}}>{task.processKpi}</strong> (baseline: {task.processBaseline} {task.processUnit})</span>}
+          </div>
+        </div>
+
+        <div style={{padding:'12px 18px'}}>
+          {(task.subTasks||[]).map((sub,si)=><div key={si} style={{padding:'10px 0',borderBottom:si<(task.subTasks||[]).length-1?'1px solid var(--line)':'none'}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:6}}>
+              <span style={{fontSize:11,fontWeight:600,color:'var(--muted)'}}>Task {si+1}</span>
+              <button className="btn sm danger" style={{padding:'2px 8px',fontSize:11}} onClick={()=>removeSubTask(idx,si)}>×</button>
+            </div>
+            <div className="task-grid" style={{gridTemplateColumns:'1fr 1fr 1fr 1fr'}}>
+              <div className="tg-field">
+                <label>Owner</label>
+                <input type="text" value={sub.owner} placeholder="e.g. Dr. Sara" onChange={e=>updateSubTask(idx,si,'owner',e.target.value)}/>
+              </div>
+              <div className="tg-field">
+                <label>Due Date</label>
+                <input type="date" value={sub.dueDate} onChange={e=>updateSubTask(idx,si,'dueDate',e.target.value)}/>
+              </div>
+              <div className="tg-field">
+                <label>KPI Target</label>
+                <input type="text" value={sub.processTarget} placeholder="e.g. 60%" onChange={e=>updateSubTask(idx,si,'processTarget',e.target.value)}/>
+              </div>
+              <div className="tg-field">
+                <label>Description</label>
+                <input type="text" value={sub.description} placeholder="What will be done..." onChange={e=>updateSubTask(idx,si,'description',e.target.value)}/>
+              </div>
+            </div>
+          </div>)}
+
+          <button className="btn sm" onClick={()=>addSubTask(idx)} style={{marginTop:8,color:'var(--teal)',borderColor:'var(--teal)',width:'100%'}}>
+            + Add Task Line
+          </button>
+        </div>
+      </div>)}
+
+      <div className="actions-bar">
+        <span style={{fontSize:13,color:'var(--muted)'}}>{totalSubTasks} tasks across {tasks.length} tactics</span>
+        <button className="btn primary" onClick={()=>{
+          setTasks(prev=>prev.map(t=>({...t,status:'Submitted'})));
+          showToast("Plan submitted for approval: Dept Head → BU Manager → Regional Ops → Group Director");
+        }}>Submit All for Approval →</button>
+      </div>
+    </div>}
+  </div>;
+}
+
+// ====== SCREEN 6: Approvals ======
+function ScreenApprovals({tasks}){
+  const submitted=tasks.filter(t=>t.status==='Submitted').length;
+  const steps=[
+    {label:"Plan Built",sub:"Department manager built bottom-up/top-down plan",done:tasks.length>0},
+    {label:"Tasks Assigned",sub:"Owners, due dates, and descriptions filled",done:tasks.some(t=>t.owner)},
+    {label:"Submitted for Approval",sub:"Sent to BU Manager",done:submitted>0},
+    {label:"BU Manager Review",sub:"BU Manager reviews and approves or returns",done:false},
+    {label:"Regional Ops Manager",sub:"Regional review and consolidation",done:false},
+    {label:"Group Ops Director",sub:"Final approval",done:false},
+  ];
+  const currentStep=steps.findIndex(s=>!s.done);
+
+  return <div>
+    <div className="card">
+      <h2>Approval Status</h2>
+      <div className="subtitle">Track where your monthly plan is in the approval chain.</div>
+    </div>
+    <div className="card">
+      {steps.map((s,i)=><div className="approval-step" key={i}>
+        <div className={`approval-dot ${s.done?'done':i===currentStep?'current':'pending'}`}>
+          {s.done?'✓':i+1}
+        </div>
+        <div className="approval-info">
+          <div className="ai-title">{s.label}</div>
+          <div className="ai-sub">{s.sub}</div>
+        </div>
+      </div>)}
+    </div>
+
+    {submitted>0&&<div className="card" style={{background:'var(--teal-light)',borderColor:'var(--teal)'}}>
+      <div style={{fontSize:14,fontWeight:600,color:'var(--teal-dark)'}}>Plan Submitted</div>
+      <div style={{fontSize:13,color:'var(--muted)',marginTop:4}}>{submitted} tasks submitted. Waiting for BU Manager review.</div>
+    </div>}
+  </div>;
+}
+
+// ====== SCREEN 7: Weekly Monitoring (Redesigned) ======
+function ScreenMonitoring({tasks,setTasks,monitorWeek,setMonitorWeek,weeklyActuals,setWeeklyActuals,rootCauses,setRootCauses,correctiveActions,setCorrectiveActions,month,monthIdx,yearlyTargets,buDepts,showToast}){
+  return <ScreenMonitoringV2 tasks={tasks} setTasks={setTasks} monitorWeek={monitorWeek} setMonitorWeek={setMonitorWeek} weeklyActuals={weeklyActuals} setWeeklyActuals={setWeeklyActuals} rootCauses={rootCauses} setRootCauses={setRootCauses} correctiveActions={correctiveActions} setCorrectiveActions={setCorrectiveActions} month={month} monthIdx={monthIdx} yearlyTargets={yearlyTargets} buDepts={buDepts} showToast={showToast}/>;
+}
+
+function ScreenMonitoringV2({tasks,setTasks,monitorWeek,setMonitorWeek,weeklyActuals,setWeeklyActuals,rootCauses,setRootCauses,correctiveActions,setCorrectiveActions,month,monthIdx,yearlyTargets,buDepts,showToast}){
+  const WEEKS=[
+    {id:1,label:"Week 1",dateRange:"Day 1–7",reviewStatus:"Reviewed"},
+    {id:2,label:"Week 2",dateRange:"Day 8–14",reviewStatus:"Reviewed"},
+    {id:3,label:"Week 3",dateRange:"Day 15–21",reviewStatus:"Review Due"},
+    {id:4,label:"Week 4",dateRange:"Day 22–End",reviewStatus:"Not Open"},
+  ];
+  const CAUSE_CATEGORIES=["Execution","Demand / Market","Capacity","Clinical / Quality","External / Regulatory","Data / Reporting","Conversion","Supply / Capex"];
+  const allMonthTasks=tasks.filter(t=>t.month===month);
+  const depts=[...new Set(allMonthTasks.map(t=>t.dept))];
+  const dept=depts[0]||'OPD';
+  const deptTarget=yearlyTargets[dept]||{revenue:38400000,volume:46000,cpv:835};
+  const monthlyTargetRev=deptTarget.revenue/12;
+  const monthlyTargetVol=Math.round(deptTarget.volume/12);
+
+  // Auto-seed BI actuals — simulate Finance-certified actuals automatically
+  const seededActual=(taskId,week)=>{
+    let h=0; for(let i=0;i<taskId.length;i++) h=(h*31+taskId.charCodeAt(i))&0xffff;
+    const t=allMonthTasks.find(x=>x.id===taskId);
+    if(!t) return null;
+    const seed=((h+week*97)%100)/100;
+    const baseline=t.kpiCurrent;
+    const target=t.kpiTarget;
+    const progress=week/4;
+    const expectedNow=baseline+(target-baseline)*progress;
+    const noise=(seed-0.5)*(target-baseline)*0.45;
+    const v=expectedNow+noise;
+    return Math.round(v*10)/10;
+  };
+  const getActual=(taskId,week)=>{
+    const key=`${taskId}-W${week}`;
+    if(weeklyActuals[key]!==undefined) return weeklyActuals[key];
+    return seededActual(taskId,week);
+  };
+  const overrideActual=(taskId,week,val)=>setWeeklyActuals(prev=>({...prev,[`${taskId}-W${week}`]:val}));
+
+  // Weekly revenue simulation
+  const weeklyRev=(week)=>{
+    const totals=allMonthTasks.reduce((s,t)=>{
+      const a=getActual(t.id,week)||0;
+      const b=t.kpiCurrent||1;
+      const rev=b>0?monthlyTargetRev/4*(a/b)*0.95:0;
+      return s+rev;
+    },0);
+    return totals||monthlyTargetRev/4*(0.72+week*0.04);
+  };
+  const w1Rev=683908, w2Rev=737901, w3Rev=647913;
+  const weekRevs={1:w1Rev,2:w2Rev,3:w3Rev,4:0};
+  const actualThroughWeek=Object.entries(weekRevs).filter(([k,v])=>parseInt(k)<=monitorWeek&&v>0).reduce((s,[k,v])=>s+v,0);
+  const targetToDate=monthlyTargetRev*monitorWeek/4;
+  const projectedEOM=monitorWeek>0?actualThroughWeek/(monitorWeek/4):0;
+  const projectedGap=monthlyTargetRev-projectedEOM;
+  const certifiedVolToDate=Math.round(monthlyTargetVol*monitorWeek/4*0.72);
+
+  // Task counts
+  const taskStatus=(t,si)=>{const s=(t.subTasks||[])[si];return s?.status||'Not Started';};
+  const allSubsFlat=allMonthTasks.flatMap(t=>(t.subTasks||[]).map(s=>({...s,_kpi:t.kpiName})));
+  const subsDone=allSubsFlat.filter(s=>s.status==='Done').length;
+  const subsAtRisk=allSubsFlat.filter(s=>s.status==='At Risk'||s.status==='Delayed').length;
+
+  // Root-cause helpers
+  const rcKey=`${dept}-${month}-W${monitorWeek}`;
+  const rcs=rootCauses[rcKey]||[];
+  const setRcs=(arr)=>setRootCauses(prev=>({...prev,[rcKey]:arr}));
+  const [rcDraft,setRcDraft]=useState({category:'Execution',affectedKpi:'',measuredVariance:'',causeOwner:'',evidence:''});
+  const addRc=()=>{
+    if(!rcDraft.affectedKpi||!rcDraft.evidence&&!rcDraft.measuredVariance) return;
+    const newRc={id:`RC-${rcs.length+1}`,...rcDraft,status:'Open',createdAt:new Date().toISOString().split('T')[0]};
+    setRcs([...rcs,newRc]);
+    setRcDraft({category:'Execution',affectedKpi:'',measuredVariance:'',causeOwner:'',evidence:''});
+    showToast(`Root cause ${newRc.id} captured`);
+  };
+  const removeRc=(idx)=>setRcs(rcs.filter((_,i)=>i!==idx));
+
+  // Corrective actions
+  const cas=correctiveActions[rcKey]||[];
+  const setCas=(arr)=>setCorrectiveActions(prev=>({...prev,[rcKey]:arr}));
+  const [caDraft,setCaDraft]=useState({rootCauseId:'',route:'Existing Task',owner:'',dueDate:'',action:''});
+  const commitCa=()=>{
+    if(!caDraft.rootCauseId||!caDraft.action) return;
+    setCas([...cas,{...caDraft,status:'Committed',committedAt:new Date().toISOString().split('T')[0]}]);
+    setCaDraft({rootCauseId:'',route:'Existing Task',owner:'',dueDate:'',action:''});
+    showToast(`Corrective action committed via ${caDraft.route}`);
+  };
+
+  // Update subtask status & evidence
+  const updateSub=(taskIdx,subIdx,field,val)=>{
+    setTasks(prev=>prev.map((t,i)=>{
+      if(i!==taskIdx) return t;
+      const subs=[...(t.subTasks||[])];
+      subs[subIdx]={...subs[subIdx],[field]:val};
+      return {...t,subTasks:subs};
+    }));
+  };
+
+  // Status distribution
+  const statusCounts={Done:0,'In Progress':0,'At Risk':0,'Not Started':0};
+  allSubsFlat.forEach(s=>{const st=s.status||'Not Started';statusCounts[st]=(statusCounts[st]||0)+1;});
+  const projectedCoverage=monthlyTargetRev>0?(projectedEOM+cas.length*150000)/monthlyTargetRev*100:0;
+
+  return <div>
+    {/* Header */}
+    <div className="card" style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',background:'linear-gradient(180deg,#fff 0%,#f9fafb 100%)'}}>
+      <div>
+        <h2>{dept} · {month} performance recovery</h2>
+        <div className="subtitle" style={{maxWidth:600}}>Review Finance-certified actuals, execution commitments, and the actions needed to recover the approved monthly target before month end.</div>
+      </div>
+      <button className="btn primary" onClick={()=>showToast(`Week ${monitorWeek} review completed for ${dept}`)}>✓ Complete Week {monitorWeek} Review</button>
+    </div>
+
+    {allMonthTasks.length===0?<div className="empty-state">No approved plan for {month} yet. Build and approve a plan first, then come back to monitor actuals.</div>:<div>
+
+    {/* Released Plan Snapshot + KPI cards */}
+    <div className="card" style={{background:'linear-gradient(135deg,#f0fdf4 0%,#fff 70%)',border:'1px solid var(--teal-light)',marginBottom:14}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14}}>
+        <div>
+          <div style={{fontSize:10,fontWeight:700,letterSpacing:'.1em',color:'var(--teal)',textTransform:'uppercase',marginBottom:2}}>Released Plan Snapshot</div>
+          <div style={{fontSize:16,fontWeight:700,color:'var(--teal-dark)'}}>Released for Monitoring</div>
+          <div style={{fontSize:11,color:'var(--muted)',marginTop:2}}>Finance FY2026 v3 · locked snapshot</div>
+        </div>
+        <div style={{display:'flex',alignItems:'center',gap:6,padding:'6px 12px',border:'1px solid var(--line-strong)',borderRadius:20,fontSize:11,color:'var(--muted)'}}>
+          <span>🔒</span> Monthly target and certified actuals are read-only
+        </div>
+      </div>
+
+      <div className="stat-row" style={{marginBottom:0}}>
+        <div className="stat-card" style={{background:'#fff',borderLeft:'3px solid var(--teal)'}}>
+          <div className="label">Monthly Revenue Target</div>
+          <div className="value teal">SAR {fmt(monthlyTargetRev)}</div>
+          <div className="sub">{fmt(monthlyTargetVol)} Volume · SAR {fmt(deptTarget.cpv||0,0)} CPV</div>
+        </div>
+        <div className="stat-card" style={{background:'#fffbeb',borderLeft:'3px solid var(--amber)'}}>
+          <div className="label">Actual Through Week {monitorWeek}</div>
+          <div className="value" style={{color:'var(--amber-dark)'}}>SAR {fmt(actualThroughWeek)}</div>
+          <div className="sub">SAR {fmt(targetToDate)} target to date</div>
+        </div>
+        <div className="stat-card" style={{background:'#fef3c7',borderLeft:'3px solid var(--warn)'}}>
+          <div className="label">Projected Month End</div>
+          <div className="value" style={{color:'var(--warn)'}}>SAR {fmt(projectedEOM)}</div>
+          <div className="sub">{monthlyTargetRev>0?(projectedEOM/monthlyTargetRev*100).toFixed(1):0}% of target</div>
+        </div>
+        <div className="stat-card" style={{background:projectedGap>0?'#fef2f2':'#f0fdf4',borderLeft:`3px solid ${projectedGap>0?'var(--bad)':'var(--good)'}`}}>
+          <div className="label">Projected Gap</div>
+          <div className="value" style={{color:projectedGap>0?'var(--bad)':'var(--good)'}}>SAR {fmt(Math.abs(projectedGap))} {projectedGap>0?'short':'over'}</div>
+          <div className="sub">{fmt(certifiedVolToDate)} certified Volume to date</div>
+        </div>
+      </div>
+    </div>
+
+    {/* Section 1: Review Actuals - Weekly Cards */}
+    <div className="card">
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:14}}>
+        <div>
+          <div style={{fontSize:10,fontWeight:700,letterSpacing:'.08em',color:'var(--teal)',textTransform:'uppercase'}}>1 · Review Actuals</div>
+          <h3 style={{fontSize:17,marginTop:2}}>Finance-certified weekly performance</h3>
+          <div style={{fontSize:12,color:'var(--muted)'}}>Select a week to review. Actuals cannot be overwritten by the department.</div>
+        </div>
+        <div style={{display:'flex',alignItems:'center',gap:6,padding:'6px 12px',border:'1px solid var(--teal-light)',borderRadius:20,fontSize:11,color:'var(--teal)'}}>
+          <span>📊</span> Certified Actuals Feed
+        </div>
+      </div>
+
+      <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:12}}>
+        {WEEKS.map(w=>{
+          const isActive=monitorWeek===w.id;
+          const wRev=weekRevs[w.id]||0;
+          const wTarget=monthlyTargetRev/4;
+          const variance=wTarget>0?((wRev-wTarget)/wTarget*100):0;
+          const isOpen=w.reviewStatus!=='Not Open';
+          return <div key={w.id} onClick={()=>setMonitorWeek(w.id)}
+            style={{background:'#fff',border:isActive?'2px solid var(--teal)':'1px solid var(--line)',borderRadius:8,padding:'14px 16px',cursor:isOpen?'pointer':'not-allowed',opacity:isOpen?1:0.6,transition:'all .12s'}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:8}}>
+              <span style={{fontWeight:700,fontSize:13,color:isActive?'var(--teal)':'var(--ink)'}}>{w.label.toUpperCase()}</span>
+              <span style={{fontSize:9,fontWeight:600,padding:'2px 8px',borderRadius:10,
+                background:w.reviewStatus==='Reviewed'?'var(--good-light)':w.reviewStatus==='Review Due'?'var(--amber-light)':'var(--line)',
+                color:w.reviewStatus==='Reviewed'?'var(--good)':w.reviewStatus==='Review Due'?'var(--amber-dark)':'var(--muted)'}}>{w.reviewStatus}</span>
+            </div>
+            {isOpen?<React.Fragment>
+              <div style={{fontSize:18,fontWeight:700,marginBottom:4}}>SAR {fmt(wRev)}</div>
+              <div style={{fontSize:11,color:variance<0?'var(--bad)':'var(--good)',fontWeight:600}}>{variance>=0?'+':''}{variance.toFixed(0)}% vs weekly target</div>
+              <div style={{fontSize:9,color:'var(--muted)',marginTop:6,textTransform:'uppercase',letterSpacing:'.06em'}}>Finance Certified</div>
+            </React.Fragment>:<React.Fragment>
+              <div style={{fontSize:15,fontWeight:600,marginBottom:4,color:'var(--muted)'}}>Awaiting actuals</div>
+              <div style={{fontSize:11,color:'var(--muted)'}}>Finance certification required</div>
+              <div style={{fontSize:9,color:'var(--muted)',marginTop:6,textTransform:'uppercase',letterSpacing:'.06em'}}>Pending</div>
+            </React.Fragment>}
+          </div>;
+        })}
+      </div>
+    </div>
+
+    {/* Section 2: Review Execution - Tasks */}
+    <div className="card">
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:14}}>
+        <div>
+          <div style={{fontSize:10,fontWeight:700,letterSpacing:'.08em',color:'var(--teal)',textTransform:'uppercase'}}>2 · Review Execution</div>
+          <h3 style={{fontSize:17,marginTop:2}}>Tasks due to move the target</h3>
+          <div style={{fontSize:12,color:'var(--muted)'}}>Update progress and record a short weekly note against the task—not against the Tactic/POC parent.</div>
+        </div>
+        <div style={{fontSize:12,color:'var(--muted)'}}>
+          <strong style={{color:'var(--good)'}}>{subsDone}/{allSubsFlat.length} DONE</strong> · <strong style={{color:'var(--bad)'}}>{subsAtRisk} AT RISK</strong>
+        </div>
+      </div>
+
+      <div style={{background:'var(--teal-light)',border:'1px solid var(--teal)',borderRadius:6,padding:'10px 14px',marginBottom:14,display:'flex',alignItems:'center',gap:10}}>
+        <span style={{fontSize:14}}>🔓</span>
+        <div>
+          <div style={{fontWeight:600,fontSize:13,color:'var(--teal-dark)'}}>Editing as {dept} / Hospital Manager</div>
+          <div style={{fontSize:11,color:'var(--muted)'}}>Managers own task status, progress, and evidence. Finance-certified actuals remain read-only.</div>
+        </div>
+      </div>
+
+      {allMonthTasks.map((task,ti)=>{
+        const subs=task.subTasks||[];
+        return subs.map((sub,si)=><div key={`${task.id}-${si}`} style={{border:'1px solid var(--line)',borderRadius:8,padding:'14px 18px',marginBottom:10,background:'#fff'}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:16}}>
+            <div style={{flex:1}}>
+              <div style={{fontSize:10,fontWeight:700,letterSpacing:'.06em',color:'var(--teal)',textTransform:'uppercase',marginBottom:2}}>
+                {task.dept} · {task.tacticId||'TAC-'+String(ti+1).padStart(2,'0')}
+              </div>
+              <div style={{fontSize:14,fontWeight:600,marginBottom:2}}>{sub.description||`Confirm ${task.kpiName.toLowerCase()} priorities and execute the weekly activation list.`}</div>
+              <div style={{fontSize:11,color:'var(--muted)'}}>{sub.owner||'Unassigned'} · due {sub.dueDate||'—'}</div>
+            </div>
+            <div style={{display:'flex',gap:10,alignItems:'center'}}>
+              <div className="fg" style={{minWidth:110}}>
+                <label>Status</label>
+                <select value={sub.status||'Not Started'} onChange={e=>updateSub(tasks.indexOf(task),si,'status',e.target.value)}
+                  style={{padding:'5px 8px',fontSize:12,border:'1px solid var(--line-strong)',borderRadius:4,fontFamily:'inherit',
+                    background:sub.status==='Done'?'var(--good-light)':sub.status==='In Progress'?'var(--amber-light)':sub.status==='At Risk'?'var(--bad-light)':'#fff'}}>
+                  <option>Not Started</option>
+                  <option>In Progress</option>
+                  <option>At Risk</option>
+                  <option>Done</option>
+                </select>
+              </div>
+              <div className="fg" style={{minWidth:80}}>
+                <label>Progress %</label>
+                <input type="number" min={0} max={100} value={sub.progress||0}
+                  onChange={e=>updateSub(tasks.indexOf(task),si,'progress',parseInt(e.target.value)||0)}
+                  style={{padding:'5px 8px',fontSize:13,border:'1px solid var(--line-strong)',borderRadius:4,fontFamily:'inherit',textAlign:'center',width:70}}/>
+              </div>
+              <div className="fg" style={{flex:1,minWidth:280}}>
+                <label>Weekly Status / Evidence</label>
+                <input type="text" value={sub.evidence||''}
+                  onChange={e=>updateSub(tasks.indexOf(task),si,'evidence',e.target.value)}
+                  placeholder="What changed this week? (1 line)"
+                  style={{padding:'5px 8px',fontSize:12,border:'1px solid var(--line-strong)',borderRadius:4,fontFamily:'inherit'}}/>
+              </div>
+            </div>
+          </div>
+        </div>);
+      })}
+    </div>
+
+    {/* Section 3: Structured Root-Cause Capture */}
+    <div className="card">
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:14}}>
+        <div>
+          <div style={{fontSize:10,fontWeight:700,letterSpacing:'.08em',color:'var(--teal)',textTransform:'uppercase'}}>3 · Explain the Gap</div>
+          <h3 style={{fontSize:17,marginTop:2}}>Structured root-cause capture</h3>
+          <div style={{fontSize:12,color:'var(--muted)'}}>A material variance cannot be closed with a comment alone. Tie the cause to the affected KPI and evidence.</div>
+        </div>
+        <span style={{fontSize:18,color:'var(--warn)'}}>⚠️</span>
+      </div>
+
+      <div style={{background:'#f9fafb',border:'1px solid var(--line)',borderRadius:8,padding:16,marginBottom:14}}>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr 1fr',gap:12,marginBottom:12}}>
+          <div className="fg">
+            <label>Cause Category</label>
+            <select value={rcDraft.category} onChange={e=>setRcDraft({...rcDraft,category:e.target.value})}>
+              {CAUSE_CATEGORIES.map(c=><option key={c}>{c}</option>)}
+            </select>
+          </div>
+          <div className="fg">
+            <label>Affected KPI</label>
+            <select value={rcDraft.affectedKpi} onChange={e=>setRcDraft({...rcDraft,affectedKpi:e.target.value})}>
+              <option value="">— Choose KPI —</option>
+              {[...new Set(allMonthTasks.map(t=>t.kpiName))].map(k=><option key={k}>{k}</option>)}
+            </select>
+          </div>
+          <div className="fg">
+            <label>Measured Variance</label>
+            <input type="text" value={rcDraft.measuredVariance} placeholder="e.g. -8.2%"
+              onChange={e=>setRcDraft({...rcDraft,measuredVariance:e.target.value})}/>
+          </div>
+          <div className="fg">
+            <label>Cause Owner</label>
+            <select value={rcDraft.causeOwner} onChange={e=>setRcDraft({...rcDraft,causeOwner:e.target.value})}>
+              <option value="">Choose owner</option>
+              <option>Dr. Sara Al-Harbi</option>
+              <option>Mona Al-Sayed</option>
+              <option>Khalid Al-Ghamdi</option>
+              <option>Hospital Manager</option>
+            </select>
+          </div>
+        </div>
+        <div style={{display:'flex',gap:12,alignItems:'flex-end'}}>
+          <div className="fg" style={{flex:1}}>
+            <label>Evidence / Observation</label>
+            <textarea value={rcDraft.evidence} onChange={e=>setRcDraft({...rcDraft,evidence:e.target.value})}
+              placeholder="State what happened and the evidence that supports this cause."
+              style={{padding:'8px 10px',border:'1px solid var(--line-strong)',borderRadius:4,fontSize:12,fontFamily:'inherit',resize:'vertical',minHeight:56}}/>
+          </div>
+          <button className="btn" onClick={addRc} style={{minWidth:140}}>+ Add Root Cause</button>
+        </div>
+      </div>
+
+      {rcs.length>0&&rcs.map((rc,idx)=><div key={idx} style={{borderLeft:'3px solid var(--amber)',background:'#fffbeb',padding:'10px 14px',marginBottom:8,borderRadius:4,display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
+        <div style={{flex:1}}>
+          <div style={{fontSize:10,fontWeight:700,letterSpacing:'.06em',color:'var(--amber-dark)',textTransform:'uppercase',marginBottom:2}}>{rc.id} · {rc.category}</div>
+          <div style={{fontSize:13,fontWeight:600}}>{rc.affectedKpi} <span style={{color:'var(--bad)',marginLeft:6}}>{rc.measuredVariance}</span></div>
+          <div style={{fontSize:12,color:'var(--muted)',marginTop:2}}>{rc.evidence}</div>
+        </div>
+        <div style={{textAlign:'right'}}>
+          <div style={{fontSize:9,color:'var(--muted)',textTransform:'uppercase',letterSpacing:'.06em'}}>Owner</div>
+          <div style={{fontSize:12,fontWeight:600}}>{rc.causeOwner||'—'}</div>
+          <span style={{display:'inline-block',marginTop:4,background:'var(--amber-light)',color:'var(--amber-dark)',fontSize:9,fontWeight:700,padding:'2px 8px',borderRadius:10,textTransform:'uppercase'}}>{rc.status}</span>
+          <button onClick={()=>removeRc(idx)} style={{display:'block',marginTop:4,background:'none',border:'none',color:'var(--bad)',cursor:'pointer',fontSize:10}}>Remove</button>
+        </div>
+      </div>)}
+    </div>
+
+    {/* Section 4: Corrective Actions */}
+    <div className="card" style={{background:'linear-gradient(180deg,#f0fdf4 0%,#fff 30%)',border:'1px solid var(--good-light)'}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:14}}>
+        <div>
+          <div style={{fontSize:10,fontWeight:700,letterSpacing:'.08em',color:'var(--teal)',textTransform:'uppercase'}}>4 · Recover Before Month End</div>
+          <h3 style={{fontSize:17,marginTop:2}}>Corrective actions</h3>
+          <div style={{fontSize:12,color:'var(--muted)'}}>Route the recovery through an existing task, a new corrective task, or an approved corrective POC.</div>
+        </div>
+        <span style={{fontSize:16,color:'var(--teal)'}}>🔧</span>
+      </div>
+
+      <div style={{background:'#fff',border:'1px solid var(--line)',borderRadius:8,padding:16,marginBottom:14}}>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr 1fr',gap:12,marginBottom:12}}>
+          <div className="fg">
+            <label>Root Cause</label>
+            <select value={caDraft.rootCauseId} onChange={e=>setCaDraft({...caDraft,rootCauseId:e.target.value})}>
+              <option value="">— Choose root cause —</option>
+              {rcs.map(rc=><option key={rc.id} value={rc.id}>{rc.id} · {rc.affectedKpi}</option>)}
+            </select>
+          </div>
+          <div className="fg">
+            <label>Corrective Route</label>
+            <select value={caDraft.route} onChange={e=>setCaDraft({...caDraft,route:e.target.value})}>
+              <option>Existing Task</option>
+              <option>New Corrective Task</option>
+              <option>Corrective POC</option>
+            </select>
+          </div>
+          <div className="fg">
+            <label>Owner</label>
+            <select value={caDraft.owner} onChange={e=>setCaDraft({...caDraft,owner:e.target.value})}>
+              <option value="">Choose owner</option>
+              <option>Dr. Sara Al-Harbi</option>
+              <option>Mona Al-Sayed</option>
+              <option>Khalid Al-Ghamdi</option>
+            </select>
+          </div>
+          <div className="fg">
+            <label>Due Before Month End</label>
+            <input type="date" value={caDraft.dueDate} onChange={e=>setCaDraft({...caDraft,dueDate:e.target.value})}/>
+          </div>
+        </div>
+        <div style={{display:'flex',gap:12,alignItems:'flex-end'}}>
+          <div className="fg" style={{flex:1}}>
+            <label>Corrective Action</label>
+            <textarea value={caDraft.action} onChange={e=>setCaDraft({...caDraft,action:e.target.value})}
+              placeholder="What will be done differently now to recover the target?"
+              style={{padding:'8px 10px',border:'1px solid var(--line-strong)',borderRadius:4,fontSize:12,fontFamily:'inherit',resize:'vertical',minHeight:56}}/>
+          </div>
+          <button className="btn primary" onClick={commitCa} style={{minWidth:180,background:'var(--teal-dark)',borderColor:'var(--teal-dark)'}}>↻ Commit Corrective Action</button>
+        </div>
+      </div>
+
+      {cas.length>0&&cas.map((ca,idx)=>{
+        const isPoc=ca.route==='Corrective POC';
+        const rc=rcs.find(r=>r.id===ca.rootCauseId);
+        return <div key={idx} style={{background:'#fff',border:'1px solid var(--line)',borderRadius:6,padding:'10px 14px',marginBottom:6,display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
+          <div style={{flex:1}}>
+            <div style={{fontSize:9,fontWeight:700,letterSpacing:'.06em',color:isPoc?'#be185d':'var(--teal)',textTransform:'uppercase',marginBottom:2}}>{ca.route.toUpperCase()}</div>
+            <div style={{fontSize:13,fontWeight:600}}>{isPoc?`POC-${String(idx+8).padStart(2,'0')} · `:''}{ca.action}</div>
+            <div style={{fontSize:11,color:'var(--muted)',marginTop:2}}>{ca.rootCauseId} · {ca.owner} · due {ca.dueDate||'—'}</div>
+          </div>
+          <span style={{background:'var(--good-light)',color:'var(--good)',fontSize:9,fontWeight:700,padding:'3px 10px',borderRadius:10,textTransform:'uppercase'}}>{ca.status}</span>
+        </div>;
+      })}
+    </div>
+
+    {/* Month-End Recovery Position */}
+    <div style={{background:'linear-gradient(135deg,var(--teal-dark) 0%,#0a4948 100%)',color:'#fff',borderRadius:8,padding:'18px 24px',marginTop:14}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:24}}>
+        <div>
+          <div style={{fontSize:10,fontWeight:700,letterSpacing:'.1em',color:'#8fb4c2',textTransform:'uppercase',marginBottom:4}}>Month-End Recovery Position</div>
+          <div style={{display:'flex',alignItems:'center',gap:10}}>
+            <span style={{fontSize:18}}>{projectedGap>0?'⤵':'⤴'}</span>
+            <div style={{fontSize:24,fontWeight:700}}>SAR {fmt(Math.abs(projectedGap))} still to recover</div>
+          </div>
+          <div style={{fontSize:11,color:'#8fb4c2',marginTop:4}}>{rcs.filter(r=>r.status==='Open').length} open root cause(s) · {cas.length} committed corrective action(s) · Week {monitorWeek} review due</div>
+        </div>
+        <div style={{flex:1,maxWidth:500}}>
+          <div style={{height:10,background:'#1a4a5a',borderRadius:5,overflow:'hidden'}}>
+            <div style={{height:'100%',background:'linear-gradient(90deg,#5eead4,#34d399)',width:Math.min(projectedCoverage,100)+'%',borderRadius:5,transition:'width .3s'}}/>
+          </div>
+          <div style={{fontSize:11,color:'#8fb4c2',marginTop:6,textAlign:'right',fontWeight:600}}>{projectedCoverage.toFixed(1)}% PROJECTED COVERAGE</div>
+        </div>
+      </div>
+    </div>
+
+    </div>}
+  </div>;
+}
+
+// Stub remains for the old component — keeping signature for prop pass-through
+function ScreenMonitoringV2_OLD(){return null;}
+function _unused_old_monitor({tasks,setTasks,monitorWeek,setMonitorWeek,weeklyActuals,setWeeklyActuals,rootCauses,setRootCauses,correctiveActions,setCorrectiveActions,month,monthIdx,yearlyTargets,buDepts,showToast}){
+  const WEEKS=[{id:1,label:"Week 1",days:"Day 1–7"},{id:2,label:"Week 2",days:"Day 8–14"},{id:3,label:"Week 3",days:"Day 15–21"},{id:4,label:"Week 4",days:"Day 22–End"}];
+  const weekKey=`${month}-W${monitorWeek}`;
+
+  // Group tasks by dept
+  const tasksByDept={};
+  tasks.forEach(t=>{if(t.month===month){if(!tasksByDept[t.dept])tasksByDept[t.dept]=[];tasksByDept[t.dept].push(t);}});
+  const depts=Object.keys(tasksByDept);
+
+  // Simulated BI actuals per KPI (seeded from task data)
+  const getActual=(taskId,week)=>{
+    const key=`${taskId}-W${week}`;
+    if(weeklyActuals[key]!==undefined) return weeklyActuals[key];
+    return null;
+  };
+  const setActual=(taskId,week,val)=>{
+    setWeeklyActuals(prev=>({...prev,[`${taskId}-W${week}`]:val}));
+  };
+
+  // Compute KPI status
+  const kpiStatus=(task,week)=>{
+    const actual=getActual(task.id,week);
+    if(actual===null) return {status:'pending',label:'No Data',color:'var(--muted)'};
+    const target=task.kpiTarget;
+    const current=task.kpiCurrent;
+    const expectedProgress=week/4;
+    const targetDelta=target-current;
+    const expectedActual=current+targetDelta*expectedProgress;
+    const pctAchieved=targetDelta!==0?((actual-current)/(targetDelta))*100:100;
+    if(pctAchieved>=90) return {status:'on-track',label:'On Track',color:'var(--good)',pct:pctAchieved};
+    if(pctAchieved>=60) return {status:'at-risk',label:'At Risk',color:'var(--warn)',pct:pctAchieved};
+    return {status:'off-track',label:'Off Track',color:'var(--bad)',pct:pctAchieved};
+  };
+
+  // Task completion stats
+  const allMonthTasks=tasks.filter(t=>t.month===month);
+  const allSubTasks=allMonthTasks.flatMap(t=>t.subTasks||[]);
+  const completedSubTasks=allMonthTasks.flatMap(t=>(t.subTasks||[]).filter(s=>s.status==='Done'));
+  const taskCompletionPct=allSubTasks.length>0?(completedSubTasks.length/allSubTasks.length*100):0;
+
+  // Root cause / corrective action helpers
+  const getRc=(taskId)=>rootCauses[`${taskId}-W${monitorWeek}`]||'';
+  const setRc=(taskId,val)=>setRootCauses(prev=>({...prev,[`${taskId}-W${monitorWeek}`]:val}));
+  const getCa=(taskId)=>correctiveActions[`${taskId}-W${monitorWeek}`]||[];
+  const addCa=(taskId)=>{
+    const key=`${taskId}-W${monitorWeek}`;
+    setCorrectiveActions(prev=>({...prev,[key]:[...(prev[key]||[]),{action:'',owner:'',dueDate:'',status:'Open'}]}));
+  };
+  const updateCa=(taskId,idx,field,val)=>{
+    const key=`${taskId}-W${monitorWeek}`;
+    setCorrectiveActions(prev=>{
+      const arr=[...(prev[key]||[])];
+      arr[idx]={...arr[idx],[field]:val};
+      return {...prev,[key]:arr};
+    });
+  };
+  const removeCa=(taskId,idx)=>{
+    const key=`${taskId}-W${monitorWeek}`;
+    setCorrectiveActions(prev=>{
+      const arr=[...(prev[key]||[])];
+      arr.splice(idx,1);
+      return {...prev,[key]:arr};
+    });
+  };
+
+  // Update subtask status
+  const updateSubStatus=(taskIdx,subIdx,status)=>{
+    setTasks(prev=>prev.map((t,i)=>{
+      if(i!==taskIdx) return t;
+      const subs=[...(t.subTasks||[])];
+      subs[subIdx]={...subs[subIdx],status};
+      return {...t,subTasks:subs};
+    }));
+  };
+
+  // Projection
+  const projectedKpis=allMonthTasks.map(t=>{
+    const actual=getActual(t.id,monitorWeek);
+    if(actual===null) return null;
+    const current=t.kpiCurrent;
+    const progress=monitorWeek/4;
+    const projectedEnd=progress>0?current+(actual-current)/progress:current;
+    return {task:t,actual,projectedEnd,target:t.kpiTarget,willMeet:projectedEnd>=t.kpiTarget};
+  }).filter(Boolean);
+
+  // Overall health
+  const withData=allMonthTasks.filter(t=>getActual(t.id,monitorWeek)!==null);
+  const onTrack=withData.filter(t=>kpiStatus(t,monitorWeek).status==='on-track').length;
+  const atRisk=withData.filter(t=>kpiStatus(t,monitorWeek).status==='at-risk').length;
+  const offTrack=withData.filter(t=>kpiStatus(t,monitorWeek).status==='off-track').length;
+
+  return <div>
+    <div className="card" style={{borderLeft:'4px solid var(--teal)'}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+        <div>
+          <h2>Weekly Monitoring — {month}</h2>
+          <div className="subtitle">Review actuals vs targets, track task completion, diagnose gaps, and define corrective actions to hit your monthly target.</div>
+        </div>
+        <div style={{display:'flex',gap:4}}>
+          {WEEKS.map(w=><button key={w.id}
+            className={`btn sm ${monitorWeek===w.id?'primary':''}`}
+            onClick={()=>setMonitorWeek(w.id)}
+            style={monitorWeek===w.id?{}:{}}>{w.label}</button>)}
+        </div>
+      </div>
+    </div>
+
+    {allMonthTasks.length===0?<div className="empty-state">No approved plan for {month} yet. Build and approve a plan first, then come back to monitor actuals.</div>:<div>
+
+    {/* Health Dashboard */}
+    <div className="impact-tracker" style={{background:'linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%)'}}>
+      <h3>Monitoring Dashboard — {WEEKS.find(w=>w.id===monitorWeek)?.label} ({WEEKS.find(w=>w.id===monitorWeek)?.days})</h3>
+      <div className="impact-grid" style={{gridTemplateColumns:'repeat(6,1fr)'}}>
+        <div className="impact-cell"><div className="ic-l">KPIs Tracked</div><div className="ic-v">{allMonthTasks.length}</div></div>
+        <div className="impact-cell"><div className="ic-l">With Actuals</div><div className="ic-v">{withData.length}</div></div>
+        <div className="impact-cell"><div className="ic-l" style={{color:'#5eead4'}}>On Track</div><div className="ic-v" style={{color:'#5eead4'}}>{onTrack}</div></div>
+        <div className="impact-cell"><div className="ic-l" style={{color:'#fbbf24'}}>At Risk</div><div className="ic-v" style={{color:'#fbbf24'}}>{atRisk}</div></div>
+        <div className="impact-cell"><div className="ic-l" style={{color:'#fca5a5'}}>Off Track</div><div className="ic-v" style={{color:'#fca5a5'}}>{offTrack}</div></div>
+        <div className="impact-cell"><div className="ic-l">Tasks Done</div><div className="ic-v">{completedSubTasks.length}/{allSubTasks.length} <span style={{fontSize:11,color:'#8fb4c2'}}>({taskCompletionPct.toFixed(0)}%)</span></div></div>
+      </div>
+      <div className="cov-wrap">
+        <div className="cov-bar"><div className={`cov-fill ${taskCompletionPct>=75?'over':taskCompletionPct>=50?'good':'warn'}`} style={{width:Math.min(taskCompletionPct,100)+'%'}}/></div>
+        <div className="cov-msg">Task Completion: {taskCompletionPct.toFixed(0)}% — Week {monitorWeek} of 4</div>
+      </div>
+    </div>
+
+    {/* KPI Actuals vs Targets per Department */}
+    {depts.map(dept=>{
+      const deptTasks=tasksByDept[dept];
+      return <div key={dept} className="card" style={{padding:0,overflow:'hidden'}}>
+        <div style={{padding:'14px 20px',background:'#f9fafb',borderBottom:'1px solid var(--line)',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+          <div style={{display:'flex',alignItems:'center',gap:10}}>
+            <span style={{fontWeight:700,fontSize:15}}>{dept}</span>
+            <span style={{fontSize:11,color:'var(--muted)'}}>{deptTasks.length} KPI{deptTasks.length>1?'s':''} tracked</span>
+          </div>
+          <div style={{display:'flex',gap:6}}>
+            {(()=>{
+              const dt=deptTasks.filter(t=>getActual(t.id,monitorWeek)!==null);
+              const on=dt.filter(t=>kpiStatus(t,monitorWeek).status==='on-track').length;
+              const at=dt.filter(t=>kpiStatus(t,monitorWeek).status==='at-risk').length;
+              const off=dt.filter(t=>kpiStatus(t,monitorWeek).status==='off-track').length;
+              return <React.Fragment>
+                {on>0&&<span style={{background:'var(--good-light)',color:'var(--good)',fontSize:10,fontWeight:600,padding:'2px 8px',borderRadius:10}}>{on} On Track</span>}
+                {at>0&&<span style={{background:'var(--amber-light)',color:'var(--amber-dark)',fontSize:10,fontWeight:600,padding:'2px 8px',borderRadius:10}}>{at} At Risk</span>}
+                {off>0&&<span style={{background:'var(--bad-light)',color:'var(--bad)',fontSize:10,fontWeight:600,padding:'2px 8px',borderRadius:10}}>{off} Off Track</span>}
+              </React.Fragment>;
+            })()}
+          </div>
+        </div>
+
+        <div style={{padding:'0 20px 16px'}}>
+          <table className="data" style={{marginTop:12}}>
+            <thead><tr>
+              <th>KPI</th>
+              <th className="r">Baseline</th>
+              <th className="r">Target</th>
+              <th className="r">W{monitorWeek} Actual</th>
+              <th className="r">Variance</th>
+              <th className="r">Progress</th>
+              <th>Status</th>
+              <th>Tactic / Source</th>
+            </tr></thead>
+            <tbody>
+              {deptTasks.map((task,ti)=>{
+                const globalIdx=tasks.indexOf(task);
+                const actual=getActual(task.id,monitorWeek);
+                const st=kpiStatus(task,monitorWeek);
+                const variance=actual!==null?(actual-task.kpiTarget):null;
+                const subs=task.subTasks||[];
+                const doneSubs=subs.filter(s=>s.status==='Done').length;
+
+                return <React.Fragment key={task.id}>
+                  <tr style={{background:st.status==='off-track'?'#fef2f2':st.status==='at-risk'?'#fffbeb':'transparent'}}>
+                    <td>
+                      <div style={{fontWeight:600}}>{task.kpiName}</div>
+                      {task.fmeValidated&&<span style={{background:'linear-gradient(135deg,var(--amber),var(--amber-dark))',color:'#fff',fontSize:7,fontWeight:700,padding:'1px 6px',borderRadius:8,letterSpacing:'.06em',textTransform:'uppercase'}}>FME</span>}
+                    </td>
+                    <td className="r">{task.kpiCurrent} {task.kpiUnit}</td>
+                    <td className="r" style={{fontWeight:600}}>{task.kpiTarget} {task.kpiUnit}</td>
+                    <td className="r">
+                      <input type="number" value={actual!==null?actual:''} placeholder="—"
+                        style={{width:80,padding:'4px 6px',border:'1px solid var(--line-strong)',borderRadius:4,fontSize:12,textAlign:'right',fontFamily:'inherit'}}
+                        onChange={e=>{const v=parseFloat(e.target.value);setActual(task.id,monitorWeek,isNaN(v)?null:v);}}/>
+                    </td>
+                    <td className="r" style={{color:variance!==null?(variance>=0?'var(--good)':'var(--bad)'):'var(--muted)',fontWeight:600}}>
+                      {variance!==null?(variance>=0?'+':'')+variance.toFixed(1):'—'}
+                    </td>
+                    <td className="r">{st.pct!==undefined?st.pct.toFixed(0)+'%':'—'}</td>
+                    <td><span style={{background:st.status==='on-track'?'var(--good-light)':st.status==='at-risk'?'var(--amber-light)':st.status==='off-track'?'var(--bad-light)':'var(--line)',color:st.color,fontSize:10,fontWeight:600,padding:'3px 8px',borderRadius:10}}>{st.label}</span></td>
+                    <td style={{fontSize:11,color:'var(--muted)',maxWidth:160}}>
+                      {task.tacticName||'—'}
+                      <div style={{marginTop:2}}>{doneSubs}/{subs.length} tasks done</div>
+                    </td>
+                  </tr>
+
+                  {/* Task status rows */}
+                  {subs.length>0&&<tr><td colSpan={8} style={{padding:'8px 12px',background:'#fafbfc',borderBottom:'2px solid var(--line)'}}>
+                    <div style={{fontSize:10,fontWeight:700,textTransform:'uppercase',letterSpacing:'.06em',color:'var(--muted)',marginBottom:6}}>Tasks for: {task.kpiName}</div>
+                    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:8}}>
+                      {subs.map((sub,si)=><div key={si} style={{border:'1px solid var(--line)',borderRadius:6,padding:'8px 10px',background:'#fff',borderLeft:sub.status==='Done'?'3px solid var(--good)':sub.status==='In Progress'?'3px solid var(--amber)':'3px solid var(--line-strong)'}}>
+                        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:4}}>
+                          <span style={{fontWeight:600,fontSize:12}}>{sub.description||'Task '+(si+1)}</span>
+                          <select value={sub.status||'Not Started'} onChange={e=>updateSubStatus(globalIdx,si,e.target.value)}
+                            style={{padding:'2px 6px',fontSize:10,border:'1px solid var(--line-strong)',borderRadius:4,fontFamily:'inherit',
+                              background:sub.status==='Done'?'var(--good-light)':sub.status==='In Progress'?'var(--amber-light)':'#fff',
+                              color:sub.status==='Done'?'var(--good)':sub.status==='In Progress'?'var(--amber-dark)':'var(--ink)'}}>
+                            <option>Not Started</option>
+                            <option>In Progress</option>
+                            <option>Delayed</option>
+                            <option>Done</option>
+                          </select>
+                        </div>
+                        <div style={{fontSize:11,color:'var(--muted)'}}>
+                          {sub.owner&&<span>Owner: <strong>{sub.owner}</strong></span>}
+                          {sub.dueDate&&<span style={{marginLeft:8}}>Due: <strong>{sub.dueDate}</strong></span>}
+                          {sub.processTarget&&<span style={{marginLeft:8}}>Target: <strong>{sub.processTarget}</strong></span>}
+                        </div>
+                      </div>)}
+                    </div>
+                  </td></tr>}
+
+                  {/* Root Cause & Corrective Actions (show when off-track or at-risk) */}
+                  {actual!==null&&(st.status==='off-track'||st.status==='at-risk')&&<tr><td colSpan={8} style={{padding:'10px 12px',background:st.status==='off-track'?'#fef2f2':'#fffbeb',borderBottom:'2px solid var(--line)'}}>
+                    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
+                      <div>
+                        <div style={{fontSize:10,fontWeight:700,textTransform:'uppercase',letterSpacing:'.06em',color:st.status==='off-track'?'var(--bad)':'var(--warn)',marginBottom:6}}>Root Cause Analysis</div>
+                        <textarea value={getRc(task.id)} onChange={e=>setRc(task.id,e.target.value)}
+                          placeholder="Why is this KPI off-track? e.g. Doctor leave, referral pathway not active, seasonal drop..."
+                          style={{width:'100%',padding:'8px 10px',border:'1px solid var(--line-strong)',borderRadius:4,fontSize:12,fontFamily:'inherit',resize:'vertical',minHeight:60}}/>
+                      </div>
+                      <div>
+                        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:6}}>
+                          <span style={{fontSize:10,fontWeight:700,textTransform:'uppercase',letterSpacing:'.06em',color:'var(--teal)'}}>Corrective Actions</span>
+                          <button className="btn sm" onClick={()=>addCa(task.id)} style={{fontSize:10,padding:'2px 8px'}}>+ Add Action</button>
+                        </div>
+                        {getCa(task.id).length===0&&<div style={{fontSize:11,color:'var(--muted)',fontStyle:'italic'}}>No corrective actions yet. Add one to define how you'll recover.</div>}
+                        {getCa(task.id).map((ca,ci)=><div key={ci} style={{border:'1px solid var(--line)',borderRadius:4,padding:'6px 8px',background:'#fff',marginBottom:6}}>
+                          <div style={{display:'flex',gap:6,marginBottom:4}}>
+                            <input type="text" value={ca.action} placeholder="Action description..."
+                              onChange={e=>updateCa(task.id,ci,'action',e.target.value)}
+                              style={{flex:1,padding:'4px 6px',border:'1px solid var(--line-strong)',borderRadius:3,fontSize:11,fontFamily:'inherit'}}/>
+                            <button className="btn sm danger" onClick={()=>removeCa(task.id,ci)} style={{fontSize:9,padding:'2px 6px'}}>×</button>
+                          </div>
+                          <div style={{display:'flex',gap:6}}>
+                            <input type="text" value={ca.owner} placeholder="Owner"
+                              onChange={e=>updateCa(task.id,ci,'owner',e.target.value)}
+                              style={{width:100,padding:'3px 6px',border:'1px solid var(--line-strong)',borderRadius:3,fontSize:10,fontFamily:'inherit'}}/>
+                            <input type="date" value={ca.dueDate}
+                              onChange={e=>updateCa(task.id,ci,'dueDate',e.target.value)}
+                              style={{padding:'3px 6px',border:'1px solid var(--line-strong)',borderRadius:3,fontSize:10,fontFamily:'inherit'}}/>
+                            <select value={ca.status} onChange={e=>updateCa(task.id,ci,'status',e.target.value)}
+                              style={{padding:'3px 6px',border:'1px solid var(--line-strong)',borderRadius:3,fontSize:10,fontFamily:'inherit',
+                                background:ca.status==='Closed'?'var(--good-light)':ca.status==='In Progress'?'var(--amber-light)':'#fff'}}>
+                              <option>Open</option>
+                              <option>In Progress</option>
+                              <option>Closed</option>
+                            </select>
+                          </div>
+                        </div>)}
+                      </div>
+                    </div>
+                  </td></tr>}
+                </React.Fragment>;
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>;
+    })}
+
+    {/* Month-End Projection */}
+    {projectedKpis.length>0&&<div className="card" style={{borderLeft:'4px solid var(--purple)'}}>
+      <h3 style={{fontSize:14,marginBottom:4,display:'flex',alignItems:'center',gap:8}}>
+        Month-End Projection
+        <span style={{fontSize:10,color:'var(--muted)',fontWeight:400}}>Based on Week {monitorWeek} actuals trajectory</span>
+      </h3>
+      <div className="subtitle" style={{marginBottom:14}}>Extrapolating current pace to end of month — will targets be met?</div>
+      <table className="data">
+        <thead><tr>
+          <th>KPI</th><th>Dept</th><th className="r">Target</th><th className="r">W{monitorWeek} Actual</th><th className="r">Projected EOM</th><th className="r">Gap</th><th>Forecast</th>
+        </tr></thead>
+        <tbody>{projectedKpis.map(p=>{
+          const gap=p.projectedEnd-p.target;
+          return <tr key={p.task.id} style={{background:p.willMeet?'':'#fef2f2'}}>
+            <td style={{fontWeight:600}}>{p.task.kpiName}</td>
+            <td>{p.task.dept}</td>
+            <td className="r">{p.target} {p.task.kpiUnit}</td>
+            <td className="r">{p.actual} {p.task.kpiUnit}</td>
+            <td className="r" style={{fontWeight:600,color:p.willMeet?'var(--good)':'var(--bad)'}}>{p.projectedEnd.toFixed(1)}</td>
+            <td className="r" style={{color:gap>=0?'var(--good)':'var(--bad)',fontWeight:600}}>{gap>=0?'+':''}{gap.toFixed(1)}</td>
+            <td>
+              <span style={{background:p.willMeet?'var(--good-light)':'var(--bad-light)',color:p.willMeet?'var(--good)':'var(--bad)',fontSize:10,fontWeight:600,padding:'3px 8px',borderRadius:10}}>
+                {p.willMeet?'Will Meet Target':'At Risk of Missing'}
+              </span>
+            </td>
+          </tr>;
+        })}</tbody>
+      </table>
+    </div>}
+
+    {/* Summary Actions */}
+    <div className="actions-bar">
+      <div style={{fontSize:12,color:'var(--muted)'}}>
+        {Object.values(correctiveActions).flat().filter(a=>a.status==='Open').length} open corrective actions ·
+        {Object.values(correctiveActions).flat().filter(a=>a.status==='In Progress').length} in progress ·
+        {Object.values(correctiveActions).flat().filter(a=>a.status==='Closed').length} closed
+      </div>
+      <div style={{display:'flex',gap:8}}>
+        <button className="btn" onClick={()=>{
+          const openCas=Object.values(correctiveActions).flat().filter(a=>a.status!=='Closed'&&a.action);
+          showToast(`${openCas.length} corrective actions sent to TMS for task assignment`);
+        }}>Send to TMS</button>
+        <button className="btn primary" onClick={()=>{
+          showToast(`Week ${monitorWeek} monitoring snapshot saved for ${month}`);
+        }}>Save Weekly Snapshot</button>
+      </div>
+    </div>
+
+    </div>}
+  </div>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
